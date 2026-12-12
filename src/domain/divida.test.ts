@@ -7,6 +7,9 @@ import {
   saldoEmAberto,
   somarMeses,
   totalEmAberto,
+  parcelasPagas,
+  podeDesfazerRenegociacao,
+  statusAoDesmarcar,
   totalPago,
 } from "./divida";
 
@@ -120,5 +123,21 @@ describe("quitaAoPagar", () => {
       negociacoes: [{ ...renegociada.negociacoes[0], parcelas: renegociada.negociacoes[0].parcelas.map((p) => (p.id === "p3" ? p : { ...p, pagaEm: "2026-02-01" })) }],
     };
     expect(quitaAoPagar(quase, "p3")).toBe(true);
+  });
+});
+
+describe("desfazer enganos", () => {
+  it("lista as parcelas já pagas", () => {
+    expect(parcelasPagas(renegociada).map((p) => p.id)).toEqual(["p1"]);
+    expect(parcelasPagas(base)).toEqual([]);
+  });
+  it("desmarcar parcela: quitada volta a renegociada; os outros status ficam", () => {
+    expect(statusAoDesmarcar({ ...renegociada, status: "paid" })).toBe("renegotiated");
+    expect(statusAoDesmarcar(renegociada)).toBe("renegotiated");
+    expect(statusAoDesmarcar(base)).toBe("open");
+  });
+  it("só desfaz renegociação quando existe uma", () => {
+    expect(podeDesfazerRenegociacao(renegociada)).toBe(true);
+    expect(podeDesfazerRenegociacao(base)).toBe(false);
   });
 });

@@ -8,7 +8,8 @@ o segundo usuário entra por convite, com o mesmo email convidado. Idioma do app
 - Frontend: Next.js 15 + React 19 + TypeScript (`strict: true`)
 - Backend: funções Python em `api/` (Vercel Functions), só biblioteca padrão
 - Banco e login: Supabase (Postgres, login por email e senha, RLS)
-- Hospedagem: Vercel, ligada ao GitHub `mrsprude/cogna-fin`
+- Hospedagem: Vercel, ligada ao GitHub `mrsprude/cogna-fin`; site oficial: https://cogna-fin.vercel.app
+  (na Vercel só existem `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
   (push no `main` = Production; push em outro branch = Preview)
 
 ## Como rodar local (dois terminais, no WSL, em `/home/melli/cogna-fin`)

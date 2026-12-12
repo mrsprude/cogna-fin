@@ -11,7 +11,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 4 | Teto mensal por categoria (tela) | ✅ | Tela `/categorias` + caso de uso `definirTetoCategoria` (66 testes TS). Validado em 2026-12-11 |
 | 5 | Painel de investimentos, versão manual | ✅ | Escopo confirmado: ativos, aportes, resgates, saldos, rendimento estimado; sem cotação automática, gráfico nem metas. Aportes não entram nas despesas. Tela `/investimentos` (80 testes TS). Validado em 2026-12-11 |
 | 6 | Teste do convite com o segundo usuário | ✅ | Validado em 2026-12-11: segundo usuário entrou pelo link com o mesmo email e vê os mesmos dados; email diferente recebe "Convite inválido" |
-| 7 | Deploy na Vercel | 🔄 | GitHub conectado; build Preview passando (2026-12-11). Faltam as variáveis de ambiente, as URLs no Supabase e o merge no `main` |
+| 7 | Deploy na Vercel | ✅ | No ar em https://cogna-fin.vercel.app (2026-12-12). Merge do PR #1 no `main`. Erro 502 no resumo corrigido removendo `SUPABASE_URL`/`SUPABASE_ANON_KEY` da Vercel (valor errado); a função Python usa as `NEXT_PUBLIC_` |
 
 ## Telas
 

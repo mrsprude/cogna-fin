@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { categoriaDoBanco, dividaDoBanco, lancamentoParaBanco } from "./mapeamento";
+
+describe("mapeamento banco <-> domínio", () => {
+  it("dívida com negociação: reais viram centavos e parcelas ficam em ordem", () => {
+    const d = dividaDoBanco({
+      id: "d1",
+      creditor: "Banco X",
+      description: null,
+      original_amount: "1500.55",
+      status: "renegotiated",
+      debt_negotiations: [
+        {
+          id: "n1",
+          mode: "installments",
+          total_amount: 100,
+          installments_count: 2,
+          negotiated_on: "2026-01-01",
+          notes: null,
+          debt_installments: [
+            { id: "p2", number: 2, due_date: "2026-02-10", amount: 50, paid_at: null },
+            { id: "p1", number: 1, due_date: "2026-01-10", amount: "50.00", paid_at: "2026-01-09" },
+          ],
+        },
+      ],
+    });
+    expect(d.valorOriginal).toBe(150055);
+    expect(d.negociacoes[0].total).toBe(10000);
+    expect(d.negociacoes[0].parcelas.map((p) => [p.numero, p.valor])).toEqual([
+      [1, 5000],
+      [2, 5000],
+    ]);
+  });
+
+  it("dívida sem negociação (lista vazia ou null)", () => {
+    const base = { id: "d", creditor: "c", description: "x", original_amount: 10, status: "open" as const };
+    expect(dividaDoBanco({ ...base, debt_negotiations: null }).negociacoes).toEqual([]);
+    expect(dividaDoBanco({ ...base, debt_negotiations: [] }).negociacoes).toEqual([]);
+  });
+
+  it("categoria com e sem teto", () => {
+    expect(categoriaDoBanco({ id: "c", name: "Mercado", kind: "expense", monthly_budget: 800.5 }).tetoMensal).toBe(80050);
+    expect(categoriaDoBanco({ id: "c", name: "Salário", kind: "income", monthly_budget: null }).tetoMensal).toBeNull();
+  });
+
+  it("lançamento: centavos viram reais e campos vão em snake_case", () => {
+    expect(
+      lancamentoParaBanco("h1", {
+        tipo: "expense",
+        valor: 123456,
+        data: "2026-03-01",
+        categoriaId: null,
+        mesadaId: null,
+        pagoPor: "u1",
+        descricao: "Feira",
+      })
+    ).toEqual({
+      household_id: "h1",
+      type: "expense",
+      amount: 1234.56,
+      occurred_on: "2026-03-01",
+      category_id: null,
+      allowance_id: null,
+      paid_by: "u1",
+      description: "Feira",
+    });
+  });
+});

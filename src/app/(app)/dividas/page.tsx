@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/infrastructure/supabase/client";
 import { useHousehold } from "@/lib/useHousehold";
 import { brl, dataBR, hojeISO } from "@/presentation/format";
 import { centavosParaReais, paraCentavos } from "@/domain/dinheiro";

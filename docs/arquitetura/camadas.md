@@ -45,7 +45,7 @@ flowchart TB
 ```mermaid
 flowchart TB
   pages["src/app/**/page.tsx<br/>tela + regra + acesso ao banco<br/>tudo no mesmo arquivo"]
-  lib["src/lib<br/>supabase/, format.ts, useHousehold.ts"]
+  lib["src/lib/useHousehold.ts<br/>src/infrastructure/supabase (clientes)<br/>src/presentation/format.ts"]
   sql[("Funções SQL<br/>renegotiate_debt, create_household,<br/>accept_invite")]
   py["api/summary.py<br/>handler HTTP fino"]
   uc["backend/application/gerar_resumo.py<br/>caso de uso"]
@@ -63,5 +63,6 @@ flowchart TB
 - **Python:** camadas prontas (fases A1 a A3), validadas também na Vercel.
 - **TypeScript:** fase B em andamento. `src/domain/` já tem as entidades (dívida, categoria,
   lançamento, espaço), as regras puras e as interfaces de repositório; `src/presentation/format.ts`.
-  As telas ainda não usam o domínio (isso vem nas fases B3–B5). A refatoração segue a etapa 3 do `docs/plano.md`,
+  `src/infrastructure/` tem os clientes Supabase, a conversão banco ↔ domínio e os 4 repositórios.
+  As telas ainda não usam os repositórios (isso vem nas fases B4–B5). A refatoração segue a etapa 3 do `docs/plano.md`,
   aos poucos e sem mudar o comportamento do app.

@@ -1,0 +1,110 @@
+// Conversão entre as linhas do banco (snake_case, valores em reais) e as
+// entidades do domínio (camelCase, valores em centavos).
+
+import type { Categoria, TipoLancamento } from "@/domain/categoria";
+import { centavosParaReais, reaisParaCentavos } from "@/domain/dinheiro";
+import type { Divida, ModoRenegociacao, Negociacao, Parcela, StatusDivida } from "@/domain/divida";
+import type { Convite, Membro, Papel, StatusConvite } from "@/domain/espaco";
+import type { NovoLancamento } from "@/domain/lancamento";
+
+type Numerico = number | string; // numeric do Postgres pode chegar como número ou texto
+
+export type LinhaParcela = {
+  id: string;
+  number: number;
+  due_date: string;
+  amount: Numerico;
+  paid_at: string | null;
+};
+
+export type LinhaNegociacao = {
+  id: string;
+  mode: ModoRenegociacao;
+  total_amount: Numerico;
+  installments_count: number;
+  negotiated_on: string;
+  notes: string | null;
+  debt_installments: LinhaParcela[] | null;
+};
+
+export type LinhaDivida = {
+  id: string;
+  creditor: string;
+  description: string | null;
+  original_amount: Numerico;
+  status: StatusDivida;
+  debt_negotiations: LinhaNegociacao[] | null;
+};
+
+export type LinhaCategoria = {
+  id: string;
+  name: string;
+  kind: TipoLancamento;
+  monthly_budget: Numerico | null;
+};
+
+export type LinhaMembro = { user_id: string; display_name: string | null; role: Papel };
+export type LinhaConvite = { id: string; email: string; token: string; status: StatusConvite };
+
+export function parcelaDoBanco(l: LinhaParcela): Parcela {
+  return {
+    id: l.id,
+    numero: l.number,
+    vencimento: l.due_date,
+    valor: reaisParaCentavos(l.amount),
+    pagaEm: l.paid_at,
+  };
+}
+
+export function negociacaoDoBanco(l: LinhaNegociacao): Negociacao {
+  return {
+    id: l.id,
+    modo: l.mode,
+    total: reaisParaCentavos(l.total_amount),
+    quantidadeParcelas: l.installments_count,
+    negociadaEm: l.negotiated_on,
+    observacoes: l.notes,
+    parcelas: (l.debt_installments ?? []).map(parcelaDoBanco).sort((a, b) => a.numero - b.numero),
+  };
+}
+
+export function dividaDoBanco(l: LinhaDivida): Divida {
+  return {
+    id: l.id,
+    credor: l.creditor,
+    descricao: l.description,
+    valorOriginal: reaisParaCentavos(l.original_amount),
+    status: l.status,
+    negociacoes: (l.debt_negotiations ?? []).map(negociacaoDoBanco),
+  };
+}
+
+export function categoriaDoBanco(l: LinhaCategoria): Categoria {
+  return {
+    id: l.id,
+    nome: l.name,
+    tipo: l.kind,
+    tetoMensal: l.monthly_budget === null ? null : reaisParaCentavos(l.monthly_budget),
+  };
+}
+
+export function membroDoBanco(l: LinhaMembro): Membro {
+  return { usuarioId: l.user_id, nomeExibido: l.display_name, papel: l.role };
+}
+
+export function conviteDoBanco(l: LinhaConvite): Convite {
+  return { id: l.id, email: l.email, token: l.token, status: l.status };
+}
+
+export function lancamentoParaBanco(espacoId: string, n: NovoLancamento) {
+  return {
+    household_id: espacoId,
+    type: n.tipo,
+    amount: centavosParaReais(n.valor),
+    occurred_on: n.data,
+    category_id: n.categoriaId,
+    allowance_id: n.mesadaId,
+    paid_by: n.pagoPor,
+    description: n.descricao,
+  };
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/infrastructure/supabase/client";
 import { useHousehold } from "@/lib/useHousehold";
 
 type Membro = { user_id: string; display_name: string | null; role: string };

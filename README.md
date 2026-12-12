@@ -48,9 +48,14 @@ Em produção (Vercel) o `dev_api.py` não é usado: a Vercel serve a pasta `api
 
 ## 3. Publicar na Vercel
 
-1. Suba o projeto para o GitHub e importe o repositório na Vercel.
-2. Em **Settings > Environment Variables**, cadastre as 4 variáveis do `.env.example`.
-3. Faça o deploy.
+O site oficial é **https://cogna-fin.vercel.app**. Cada merge no branch `main` publica uma nova versão;
+pushes em outros branches geram versões de teste (Preview, protegidas por login da Vercel).
+
+1. Na Vercel, em **Settings > Environment Variables**, cadastre só `NEXT_PUBLIC_SUPABASE_URL` e
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Production e Preview). A função Python usa essas duas.
+2. Junte o trabalho no `main` por um Pull Request no GitHub.
+3. No Supabase, em **Authentication > URL Configuration**, mantenha `https://cogna-fin.vercel.app` em
+   *Site URL* e `https://cogna-fin.vercel.app/**` e `http://localhost:3000/**` em *Redirect URLs*.
 
 ## 4. Primeiro uso
 

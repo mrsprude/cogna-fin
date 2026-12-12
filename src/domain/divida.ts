@@ -93,6 +93,21 @@ export function totalEmAberto(dividas: Divida[]): Centavos {
   return dividas.reduce((soma, d) => soma + saldoEmAberto(d), 0);
 }
 
+/** Quanto já foi pago de uma dívida (parcelas pagas, de qualquer negociação). */
+export function totalPago(divida: Divida): Centavos {
+  const pago = divida.negociacoes.flatMap((n) => n.parcelas).filter((p) => p.pagaEm).reduce((s, p) => s + p.valor, 0);
+  if (divida.status === "paid" && pago === 0) return divida.valorOriginal; // quitada sem parcelas registradas
+  return pago;
+}
+
+/** Já pago e ainda a pagar, somando várias dívidas (para o anel da tela Dívidas). */
+export function progressoDasDividas(dividas: Divida[]): { pago: Centavos; aPagar: Centavos } {
+  return {
+    pago: dividas.reduce((s, d) => s + totalPago(d), 0),
+    aPagar: totalEmAberto(dividas),
+  };
+}
+
 /** Pagar esta parcela quita a dívida? (é a última parcela ainda aberta) */
 export function quitaAoPagar(divida: Divida, parcelaId: string): boolean {
   return divida.negociacoes

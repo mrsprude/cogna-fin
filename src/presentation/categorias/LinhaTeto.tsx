@@ -9,10 +9,11 @@ import { brlCentavos, centavosParaTexto } from "@/presentation/format";
 
 type Props = {
   categoria: Categoria;
+  gastoNoMes: number | null; // centavos; null enquanto carrega
   onSalvar: (categoria: Categoria, teto: string) => Promise<Resultado>;
 };
 
-export function LinhaTeto({ categoria, onSalvar }: Props) {
+export function LinhaTeto({ categoria, gastoNoMes, onSalvar }: Props) {
   const [teto, setTeto] = useState(categoria.tetoMensal === null ? "" : centavosParaTexto(categoria.tetoMensal));
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -31,7 +32,13 @@ export function LinhaTeto({ categoria, onSalvar }: Props) {
         {categoria.nome}
         <div className="muted" style={{ fontSize: ".8rem" }}>
           {categoria.tetoMensal === null ? "sem teto" : `teto atual: ${brlCentavos(categoria.tetoMensal)} por mês`}
+          {gastoNoMes !== null && ` · gasto neste mês: ${brlCentavos(gastoNoMes)}`}
         </div>
+        {categoria.tetoMensal !== null && categoria.tetoMensal > 0 && gastoNoMes !== null && (
+          <div className={`bar ${gastoNoMes > categoria.tetoMensal ? "over" : ""}`} style={{ marginTop: 4, maxWidth: 260 }}>
+            <span style={{ width: `${Math.min(100, (gastoNoMes / categoria.tetoMensal) * 100)}%` }} />
+          </div>
+        )}
       </td>
       <td className="num">
         <form

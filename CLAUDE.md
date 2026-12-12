@@ -8,7 +8,8 @@ o segundo usuário entra por convite, com o mesmo email convidado. Idioma do app
 - Frontend: Next.js 15 + React 19 + TypeScript (`strict: true`)
 - Backend: funções Python em `api/` (Vercel Functions), só biblioteca padrão
 - Banco e login: Supabase (Postgres, login por email e senha, RLS)
-- Hospedagem: Vercel, ligada ao GitHub `mrsprude/cogna-fin`
+- Hospedagem: Vercel, ligada ao GitHub `mrsprude/cogna-fin`; site oficial: https://cogna-fin.vercel.app
+  (na Vercel só existem `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
   (push no `main` = Production; push em outro branch = Preview)
 
 ## Como rodar local (dois terminais, no WSL, em `/home/melli/cogna-fin`)
@@ -46,6 +47,8 @@ Variáveis em `.env.local` (modelo em `.env.example`): `NEXT_PUBLIC_SUPABASE_URL
   `backend/infrastructure`, `tests/`. O caso de uso recebe o repositório por parâmetro.
 - SOLID com bom senso: nada de abstração que não resolve um problema real.
 - Sem `any`. Type hints em todo o Python.
+- Gráficos: componentes próprios em SVG (`src/presentation/graficos/`), sem biblioteca; cores em `--serie-N`
+  no `globals.css` (paleta validada para daltonismo).
 - Dinheiro em **centavos (inteiro)** no código; formatar em R$ só na tela.
   (Hoje o banco usa `numeric(12,2)` e o front usa `Number`: migrar aos poucos.)
 - Banco: toda mudança vira nova migration numerada em `supabase/migrations/` (`003_...`).

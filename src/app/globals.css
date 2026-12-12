@@ -8,6 +8,14 @@
   --accent-ink: #ffffff;
   --bad: #b3402a;
   --good: #2f6f62;
+  /* Cores dos gráficos (paleta validada para daltonismo; 0 = "Outros") */
+  --serie-0: #a3a9ab;
+  --serie-1: #257de0;
+  --serie-2: #f47230;
+  --serie-3: #00b894;
+  --serie-4: #f2a600;
+  --serie-5: #ee7fac;
+  --serie-6: #008a17;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -20,6 +28,13 @@
     --accent-ink: #0f1a17;
     --bad: #e57a62;
     --good: #5bb5a2;
+    --serie-0: #6b7578;
+    --serie-1: #338ced;
+    --serie-2: #e76624;
+    --serie-3: #00a888;
+    --serie-4: #d28e05;
+    --serie-5: #e24d8b;
+    --serie-6: #0aac23;
   }
 }
 * { box-sizing: border-box; }
@@ -34,14 +49,35 @@ a { color: var(--accent); text-decoration: none; }
 h1 { font-size: 1.5rem; margin: 0 0 1rem; }
 h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
 
-.shell { max-width: 960px; margin: 0 auto; padding: 0 16px 48px; }
-.nav {
-  display: flex; gap: 4px; align-items: center; flex-wrap: wrap;
-  padding: 14px 0; border-bottom: 1px solid var(--line); margin-bottom: 24px;
+/* ---------- Estrutura: menu lateral + conteúdo ---------- */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 20px 14px; background: var(--card); border-right: 1px solid var(--line);
 }
-.nav .brand { font-weight: 700; margin-right: auto; }
-.nav a { padding: 6px 12px; border-radius: 8px; color: var(--ink); }
-.nav a:hover { background: var(--line); }
+.sidebar .brand { font-weight: 700; font-size: 1.15rem; padding: 0 10px; }
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+.sidebar nav a { padding: 9px 12px; border-radius: 8px; color: var(--ink); }
+.sidebar nav a:hover { background: var(--line); }
+.sidebar nav a.ativo { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.sidebar .sair { margin-top: auto; }
+.sidebar .sair button { width: 100%; }
+.conteudo { padding: 28px 32px 48px; max-width: 1080px; width: 100%; }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    height: auto; z-index: 10; flex-direction: row; align-items: center; gap: 8px;
+    padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  .sidebar .brand { padding: 0 4px; }
+  .sidebar nav { flex-direction: row; }
+  .sidebar nav a { white-space: nowrap; padding: 6px 10px; }
+  .sidebar .sair { margin-top: 0; margin-left: auto; }
+  .sidebar .sair button { width: auto; padding: 6px 10px; }
+  .conteudo { padding: 20px 16px 40px; }
+}
 
 .card {
   background: var(--card); border: 1px solid var(--line);
@@ -77,5 +113,44 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .bar.over > span { background: var(--bad); }
 .badge { font-size: .75rem; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
 .error { color: var(--bad); }
+h2.secao { margin-top: 8px; }
+
+/* ---------- Painel: filtros e cards de período ---------- */
+.filtros { margin-bottom: 16px; }
+.periodos { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin-bottom: 24px; }
+.periodo {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  background: var(--card); color: var(--ink); font-weight: 400;
+  border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+}
+.periodo:hover { border-color: var(--accent); }
+.periodo.ativo { border: 2px solid var(--accent); padding: 15px; box-shadow: 0 2px 10px rgb(0 0 0 / .06); }
+.periodo-nome { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.periodo-titulo { font-weight: 600; margin-bottom: 6px; }
+.periodo-anel { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .8rem; }
+.anel-mini { width: 64px; height: 64px; flex: none; }
+.periodo dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .9rem; }
+.periodo dt { color: var(--muted); }
+.periodo dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .periodos { grid-template-columns: 1fr; } }
 .center { max-width: 420px; margin: 10vh auto; padding: 0 16px; }
 .center form { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- Gráficos circulares ---------- */
+.grafico { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin: 0; }
+.rosca { width: 180px; height: 180px; flex: none; }
+.rosca circle { transition: stroke-width .15s, opacity .15s; }
+.rosca-rotulo { font-size: 8px; fill: var(--muted); }
+.rosca-valor { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.anel-pct { font-size: 22px; font-weight: 700; fill: var(--ink); }
+.grafico figcaption { flex: 1; min-width: 220px; }
+.grafico-titulo { display: block; margin-bottom: 4px; }
+.legenda { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+.legenda li {
+  display: grid; grid-template-columns: 12px 1fr auto 3.2em; gap: 10px; align-items: center;
+  padding: 5px 6px; border-radius: 6px; cursor: default;
+}
+.legenda li.ativa { background: var(--line); }
+.legenda .marca { width: 12px; height: 12px; border-radius: 3px; }
+.legenda .valor, .legenda .pct { text-align: right; font-variant-numeric: tabular-nums; }
+.legenda .pct { color: var(--muted); }

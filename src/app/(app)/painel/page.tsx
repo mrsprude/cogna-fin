@@ -9,6 +9,7 @@ import { SupabaseCategoriaRepository } from "@/infrastructure/repositorios/categ
 import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
 import { SupabaseLancamentoRepository } from "@/infrastructure/repositorios/lancamentoRepository";
 import { createClient } from "@/infrastructure/supabase/client";
+import { CardsPeriodo, tituloDoPeriodo } from "@/presentation/painel/CardsPeriodo";
 import { FiltroPeriodo } from "@/presentation/painel/FiltroPeriodo";
 import { FormLancamento } from "@/presentation/painel/FormLancamento";
 import { ResumoPeriodo } from "@/presentation/painel/ResumoPeriodo";
@@ -26,14 +27,15 @@ export default function PainelPage() {
     return { repos, espacoRepo: new SupabaseEspacoRepository(db) };
   }, []);
   const { espacoId, usuarioId } = useEspaco(espacoRepo);
-  const { pedido, setPedido, resumo, categorias, erro, lancar, novaCategoria } = usePainel(repos, espacoId);
+  const { pedido, setPedido, resumos, resumo, categorias, erro, lancar, novaCategoria } = usePainel(repos, espacoId);
 
   return (
     <>
       <h1>Painel</h1>
       <FiltroPeriodo pedido={pedido} onMudar={setPedido} />
       {erro && <p className="error">{erro}</p>}
-      {resumo && <ResumoPeriodo resumo={resumo} />}
+      <CardsPeriodo pedido={pedido} resumos={resumos} onEscolher={(tipo) => setPedido({ ...pedido, tipo })} />
+      {resumo && <ResumoPeriodo resumo={resumo} titulo={tituloDoPeriodo(pedido.tipo, pedido)} />}
       <FormLancamento categorias={categorias} usuarioId={usuarioId} onLancar={lancar} onCriarCategoria={novaCategoria} />
     </>
   );

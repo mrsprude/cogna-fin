@@ -27,3 +27,18 @@ export function percentualDoTeto(c: ResumoCategoria): number {
 export function passouDoTeto(c: ResumoCategoria): boolean {
   return c.teto !== null && c.teto > 0 && c.total > c.teto;
 }
+
+/** Soma do que foi gasto nas categorias que têm teto, e a soma desses tetos. */
+export function usoDosTetos(categorias: ResumoCategoria[]): { gasto: Centavos; teto: Centavos } {
+  const comTeto = categorias.filter((c) => c.teto !== null && c.teto > 0);
+  return {
+    gasto: comTeto.reduce((s, c) => s + c.total, 0),
+    teto: comTeto.reduce((s, c) => s + (c.teto ?? 0), 0),
+  };
+}
+
+/** Quanto das receitas foi gasto (sem receitas e com despesas: conta como 100%+). */
+export function fracaoGasta(receitas: number, despesas: number): number {
+  if (receitas > 0) return despesas / receitas;
+  return despesas > 0 ? 2 : 0;
+}

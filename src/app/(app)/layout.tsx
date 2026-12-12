@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
 import { createClient } from "@/infrastructure/supabase/server";
+import { MenuLateral } from "@/presentation/MenuLateral";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -29,19 +29,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!espacoId) redirect("/onboarding");
 
   return (
-    <div className="shell">
-      <nav className="nav">
-        <span className="brand">cogna-fin</span>
-        <Link href="/painel">Painel</Link>
-        <Link href="/dividas">Dívidas</Link>
-        <Link href="/categorias">Categorias</Link>
-        <Link href="/investimentos">Investimentos</Link>
-        <Link href="/convite">Convidar</Link>
-        <form action="/auth/signout" method="post" style={{ display: "inline" }}>
-          <button className="ghost" type="submit">Sair</button>
-        </form>
-      </nav>
-      {children}
+    <div className="app">
+      <MenuLateral />
+      <main className="conteudo">{children}</main>
     </div>
   );
 }

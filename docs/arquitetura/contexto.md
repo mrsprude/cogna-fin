@@ -30,7 +30,7 @@ flowchart LR
 | Elemento | Situação |
 |----------|----------|
 | App rodando local | existe |
-| Supabase (schema 001 e 002 rodados) | existe |
+| Supabase (migrations 001 a 003 rodadas) | existe |
 | GitHub conectado à Vercel | existe |
-| App publicado na Vercel funcionando | planejado (faltam variáveis de ambiente) |
+| App publicado na Vercel funcionando | existe: https://cogna-fin.vercel.app (desde 2026-12-12) |
 | Envio do convite por email | planejado (hoje: link pelo WhatsApp) |

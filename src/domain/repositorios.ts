@@ -8,6 +8,7 @@ import type { Divida, NovaDivida, Renegociacao } from "./divida";
 import type { Convite, Membro } from "./espaco";
 import type { Ativo, NovoAtivo, NovoMovimento } from "./investimento";
 import type { EdicaoLancamento, Lancamento, NovoLancamento } from "./lancamento";
+import type { Mesada, NovaMesada } from "./mesada";
 import type { EdicaoMeta, Meta, NovaMeta, StatusMeta } from "./meta";
 import type { PedidoResumo, Resumo } from "./resumo";
 
@@ -70,5 +71,13 @@ export interface MetaRepository {
   editar(id: string, edicao: EdicaoMeta): Promise<void>;
   atualizarValor(id: string, valorAtual: Centavos): Promise<void>;
   mudarStatus(id: string, status: StatusMeta): Promise<void>;
+  remover(id: string): Promise<void>;
+}
+
+export interface MesadaRepository {
+  listar(): Promise<Mesada[]>;
+  criar(espacoId: string, mesada: NovaMesada): Promise<void>;
+  editar(id: string, mesada: NovaMesada): Promise<void>;
+  definirAtiva(id: string, ativa: boolean): Promise<void>;
   remover(id: string): Promise<void>;
 }

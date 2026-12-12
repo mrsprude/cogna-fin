@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { type Divida, gerarParcelas, quitaAoPagar, saldoEmAberto, somarMeses, totalEmAberto } from "./divida";
+
+describe("gerarParcelas (mesma regra do renegotiate_debt)", () => {
+  it("a última parcela absorve o centavo de arredondamento", () => {
+    const p = gerarParcelas("installments", 10000, 3, "2026-01-10");
+    expect(p.map((x) => x.valor)).toEqual([3333, 3333, 3334]);
+    expect(p.reduce((s, x) => s + x.valor, 0)).toBe(10000);
+  });
+
+  it("divisão exata não deixa sobra", () => {
+    expect(gerarParcelas("installments", 120000, 12, "2026-01-01").every((x) => x.valor === 10000)).toBe(true);
+  });
+
+  it("à vista vira uma parcela única, mesmo com quantidade informada", () => {
+    expect(gerarParcelas("lump_sum", 55555, 6, "2026-03-05")).toEqual([
+      { numero: 1, vencimento: "2026-03-05", valor: 55555 },
+    ]);
+  });
+
+  it("vencimentos mês a mês, numerados a partir de 1", () => {
+    const p = gerarParcelas("installments", 300, 3, "2026-11-15");
+    expect(p.map((x) => [x.numero, x.vencimento])).toEqual([
+      [1, "2026-11-15"],
+      [2, "2026-12-15"],
+      [3, "2027-01-15"],
+    ]);
+  });
+
+  it("quantidade menor que 1 vira 1", () => {
+    expect(gerarParcelas("installments", 100, 0, "2026-01-01")).toHaveLength(1);
+  });
+
+  it("total menor que o nº de parcelas: as primeiras ficam com 0", () => {
+    expect(gerarParcelas("installments", 2, 3, "2026-01-01").map((x) => x.valor)).toEqual([0, 0, 2]);
+  });
+});
+
+describe("somarMeses", () => {
+  it("dia 31 em mês curto vai para o último dia (como o Postgres)", () => {
+    expect(somarMeses("2026-01-31", 1)).toBe("2026-02-28");
+    expect(somarMeses("2028-01-31", 1)).toBe("2028-02-29");
+    expect(somarMeses("2026-01-31", 2)).toBe("2026-03-31");
+  });
+});
+
+const base: Divida = {
+  id: "d1",
+  credor: "Banco X",
+  descricao: null,
+  valorOriginal: 150000,
+  status: "open",
+  negociacoes: [],
+};
+
+const renegociada: Divida = {
+  ...base,
+  status: "renegotiated",
+  negociacoes: [
+    {
+      id: "n1",
+      modo: "installments",
+      total: 90000,
+      quantidadeParcelas: 3,
+      negociadaEm: "2026-01-01",
+      observacoes: null,
+      parcelas: [
+        { id: "p1", numero: 1, vencimento: "2026-01-10", valor: 30000, pagaEm: "2026-01-09" },
+        { id: "p2", numero: 2, vencimento: "2026-02-10", valor: 30000, pagaEm: null },
+        { id: "p3", numero: 3, vencimento: "2026-03-10", valor: 30000, pagaEm: null },
+      ],
+    },
+  ],
+};
+
+describe("saldo em aberto", () => {
+  it("sem renegociação: valor original", () => {
+    expect(saldoEmAberto(base)).toBe(150000);
+  });
+  it("renegociada: soma das parcelas não pagas", () => {
+    expect(saldoEmAberto(renegociada)).toBe(60000);
+  });
+  it("quitada: zero", () => {
+    expect(saldoEmAberto({ ...base, status: "paid" })).toBe(0);
+  });
+  it("total de várias dívidas", () => {
+    expect(totalEmAberto([base, renegociada, { ...base, status: "paid" }])).toBe(210000);
+  });
+});
+
+describe("quitaAoPagar", () => {
+  it("não quita se ainda sobra outra parcela aberta", () => {
+    expect(quitaAoPagar(renegociada, "p2")).toBe(false);
+  });
+  it("quita ao pagar a última aberta", () => {
+    const quase = {
+      ...renegociada,
+      negociacoes: [{ ...renegociada.negociacoes[0], parcelas: renegociada.negociacoes[0].parcelas.map((p) => (p.id === "p3" ? p : { ...p, pagaEm: "2026-02-01" })) }],
+    };
+    expect(quitaAoPagar(quase, "p3")).toBe(true);
+  });
+});

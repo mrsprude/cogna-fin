@@ -1,0 +1,39 @@
+// Interfaces de repositório: O QUE o app precisa ler e gravar, sem dizer COMO.
+// As implementações com Supabase ficam em src/infrastructure/ (fase B3).
+// Em caso de erro, os métodos lançam um Error com a mensagem para a tela.
+
+import type { Categoria, NovaCategoria } from "./categoria";
+import type { Divida, NovaDivida, Renegociacao } from "./divida";
+import type { Convite, Membro } from "./espaco";
+import type { NovoLancamento } from "./lancamento";
+
+export interface DividaRepository {
+  listar(): Promise<Divida[]>;
+  cadastrar(espacoId: string, divida: NovaDivida): Promise<void>;
+  /** Cria a negociação e as parcelas de forma atômica (função SQL renegotiate_debt). */
+  renegociar(dados: Renegociacao): Promise<void>;
+  marcarParcelaPaga(parcelaId: string, data: string): Promise<void>;
+  marcarQuitada(dividaId: string): Promise<void>;
+}
+
+export interface CategoriaRepository {
+  listar(): Promise<Categoria[]>;
+  criar(espacoId: string, categoria: NovaCategoria): Promise<void>;
+}
+
+export interface LancamentoRepository {
+  criar(espacoId: string, lancamento: NovoLancamento): Promise<void>;
+}
+
+export interface EspacoRepository {
+  /** Id do espaço do usuário logado, ou null se ainda não tem. */
+  meuEspacoId(): Promise<string | null>;
+  /** Cria o espaço e põe o usuário como dono (função SQL create_household). */
+  criar(nome: string, nomeExibido: string | null): Promise<string>;
+  /** Entra num espaço pelo convite (função SQL accept_invite). */
+  aceitarConvite(token: string, nomeExibido: string | null): Promise<string>;
+  listarMembros(): Promise<Membro[]>;
+  listarConvites(): Promise<Convite[]>;
+  criarConvite(espacoId: string, email: string): Promise<void>;
+  revogarConvite(conviteId: string): Promise<void>;
+}

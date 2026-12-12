@@ -61,6 +61,7 @@ flowchart TB
 ```
 
 - **Python:** camadas prontas (fases A1 a A3), validadas também na Vercel.
-- **TypeScript:** fase B em andamento. Já existem `src/domain/dinheiro.ts` (centavos) e
-  `src/presentation/format.ts`. A refatoração segue a etapa 3 do `docs/plano.md`,
+- **TypeScript:** fase B em andamento. `src/domain/` já tem as entidades (dívida, categoria,
+  lançamento, espaço), as regras puras e as interfaces de repositório; `src/presentation/format.ts`.
+  As telas ainda não usam o domínio (isso vem nas fases B3–B5). A refatoração segue a etapa 3 do `docs/plano.md`,
   aos poucos e sem mudar o comportamento do app.

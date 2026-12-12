@@ -97,7 +97,7 @@ flowchart TD
   t2 --> t3{Valor válido e<br/>categoria de despesa?}
   t3 -- não --> t4[Mostra erro]
   t3 -- sim --> t5[(update categories.monthly_budget)]
-  t5 --> t6([Teto salvo; o Painel compara<br/>gasto x teto x nº de meses])
+  t5 --> t6(["Teto salvo. O Painel compara<br/>gasto x teto x nº de meses"])
 ```
 
 ## Mesada (planejado)

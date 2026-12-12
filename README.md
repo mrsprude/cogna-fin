@@ -67,6 +67,7 @@ src/app/(app)/painel      resumo + novo lançamento + categorias
 src/app/(app)/dividas     dívidas e renegociações
 src/app/(app)/convite     membros e convites
 src/domain                entidades e regras puras (dinheiro em centavos, dívidas...)
+src/application           casos de uso (um por arquivo), com validação Zod
 src/infrastructure        clientes do Supabase e repositórios (banco <-> domínio)
 src/presentation          formatação para a tela
 backend/                  domínio, caso de uso e repositório da função Python

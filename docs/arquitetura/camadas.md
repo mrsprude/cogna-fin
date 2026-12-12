@@ -64,5 +64,6 @@ flowchart TB
 - **TypeScript:** fase B em andamento. `src/domain/` já tem as entidades (dívida, categoria,
   lançamento, espaço), as regras puras e as interfaces de repositório; `src/presentation/format.ts`.
   `src/infrastructure/` tem os clientes Supabase, a conversão banco ↔ domínio e os 4 repositórios.
-  As telas ainda não usam os repositórios (isso vem nas fases B4–B5). A refatoração segue a etapa 3 do `docs/plano.md`,
+  `src/application/` tem 9 casos de uso (um por arquivo), cada um com seu esquema Zod e um
+  `Resultado` (ok ou mensagem de erro). As telas passam a usá-los na fase B5. A refatoração segue a etapa 3 do `docs/plano.md`,
   aos poucos e sem mudar o comportamento do app.

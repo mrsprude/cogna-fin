@@ -7,29 +7,34 @@ import type { EntradaCriarCategoria } from "@/application/criarCategoria";
 import type { EntradaCriarLancamento } from "@/application/criarLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria, TipoLancamento } from "@/domain/categoria";
+import type { Mesada } from "@/domain/mesada";
 import { hojeISO } from "@/presentation/format";
+import { CampoMesada } from "./CampoMesada";
 
 type Props = {
   categorias: Categoria[];
+  mesadas: Mesada[];
   usuarioId: string | null;
   onLancar: (entrada: EntradaCriarLancamento) => Promise<Resultado>;
   onCriarCategoria: (entrada: EntradaCriarCategoria) => Promise<Resultado>;
 };
 
-export function FormLancamento({ categorias, usuarioId, onLancar, onCriarCategoria }: Props) {
+export function FormLancamento({ categorias, mesadas, usuarioId, onLancar, onCriarCategoria }: Props) {
   const [tipo, setTipo] = useState<TipoLancamento>("expense");
   const [valor, setValor] = useState("");
   const [dia, setDia] = useState(hojeISO());
   const [catId, setCatId] = useState("");
   const [desc, setDesc] = useState("");
+  const [mesadaId, setMesadaId] = useState("");
   const [novaCat, setNovaCat] = useState("");
 
   async function lancar(e: React.FormEvent) {
     e.preventDefault();
-    const r = await onLancar({ tipo, valor, data: dia, categoriaId: catId, pagoPor: usuarioId, descricao: desc });
+    const r = await onLancar({ tipo, valor, data: dia, categoriaId: catId, mesadaId, pagoPor: usuarioId, descricao: desc });
     if (r.ok) {
       setValor("");
       setDesc("");
+      setMesadaId("");
     }
   }
 
@@ -69,6 +74,7 @@ export function FormLancamento({ categorias, usuarioId, onLancar, onCriarCategor
             ))}
           </select>
         </label>
+        {tipo === "expense" && <CampoMesada mesadas={mesadas} valor={mesadaId} onMudar={setMesadaId} />}
         <label style={{ flex: 1, minWidth: 140 }}>
           Descrição
           <input value={desc} onChange={(e) => setDesc(e.target.value)} />

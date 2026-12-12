@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useHousehold } from "@/lib/useHousehold";
-import { brl, hojeISO, MESES } from "@/lib/format";
+import { brl, hojeISO, MESES } from "@/presentation/format";
+import { centavosParaReais, paraCentavos } from "@/domain/dinheiro";
 
 type Period = "month" | "semester" | "year";
 type Summary = {
@@ -63,10 +64,12 @@ export default function PainelPage() {
   async function lancar(e: React.FormEvent) {
     e.preventDefault();
     if (!householdId) return;
+    const centavos = paraCentavos(valor);
+    if (centavos === null || centavos <= 0) return setError("Valor inválido. Use, por exemplo, 12,34.");
     const { error } = await createClient().from("transactions").insert({
       household_id: householdId,
       type: tipo,
-      amount: Number(valor.replace(",", ".")),
+      amount: centavosParaReais(centavos),
       occurred_on: dia,
       category_id: catId || null,
       paid_by: userId,

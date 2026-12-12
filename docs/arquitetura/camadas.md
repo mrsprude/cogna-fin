@@ -61,5 +61,6 @@ flowchart TB
 ```
 
 - **Python:** camadas prontas (fases A1 a A3), validadas também na Vercel.
-- **TypeScript:** camadas ainda não existem (fase B). A refatoração segue a etapa 3 do `docs/plano.md`,
+- **TypeScript:** fase B em andamento. Já existem `src/domain/dinheiro.ts` (centavos) e
+  `src/presentation/format.ts`. A refatoração segue a etapa 3 do `docs/plano.md`,
   aos poucos e sem mudar o comportamento do app.

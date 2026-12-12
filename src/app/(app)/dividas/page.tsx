@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useHousehold } from "@/lib/useHousehold";
-import { brl, dataBR, hojeISO } from "@/lib/format";
+import { brl, dataBR, hojeISO } from "@/presentation/format";
+import { centavosParaReais, paraCentavos } from "@/domain/dinheiro";
 
 type Parcela = { id: string; number: number; due_date: string; amount: number; paid_at: string | null };
 type Negociacao = {
@@ -56,17 +57,17 @@ export default function DividasPage() {
     carregar();
   }, [carregar]);
 
-  const num = (s: string) => Number(s.replace(",", "."));
-
   async function adicionar(e: React.FormEvent) {
     e.preventDefault();
     if (!householdId) return;
     setError(null);
+    const centavos = paraCentavos(valor);
+    if (centavos === null) return setError("Valor original inválido. Use, por exemplo, 1.500,00.");
     const { error } = await createClient().from("debts").insert({
       household_id: householdId,
       creditor: credor.trim(),
       description: descricao || null,
-      original_amount: num(valor),
+      original_amount: centavosParaReais(centavos),
     });
     if (error) return setError(error.message);
     setCredor("");
@@ -87,10 +88,12 @@ export default function DividasPage() {
     e.preventDefault();
     if (!renegId) return;
     setError(null);
+    const centavos = paraCentavos(total);
+    if (centavos === null) return setError("Valor final inválido. Use, por exemplo, 1.200,00.");
     const { error } = await createClient().rpc("renegotiate_debt", {
       p_debt_id: renegId,
       p_mode: modo,
-      p_total: num(total),
+      p_total: centavosParaReais(centavos),
       p_count: modo === "lump_sum" ? 1 : Number(qtd),
       p_first_due: primeira,
       p_notes: null,

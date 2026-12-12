@@ -2,15 +2,19 @@
 
 // Hook do Painel: ano e mês escolhidos, os 3 resumos (mês, semestre e ano),
 // qual deles está aberto em detalhe, categorias e as ações de lançar e criar
-// categoria (pelos casos de uso).
+// categoria, e a lista de lançamentos do período aberto, com editar e remover
+// (tudo pelos casos de uso).
 
 import { useCallback, useEffect, useState } from "react";
 import { criarCategoria, type EntradaCriarCategoria } from "@/application/criarCategoria";
 import { criarLancamento, type EntradaCriarLancamento } from "@/application/criarLancamento";
+import { editarLancamento, type EntradaEditarLancamento } from "@/application/editarLancamento";
+import { removerLancamento } from "@/application/removerLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria } from "@/domain/categoria";
+import type { Lancamento } from "@/domain/lancamento";
 import type { CategoriaRepository, LancamentoRepository, ResumoRepository } from "@/domain/repositorios";
-import type { PedidoResumo, Resumo, TipoPeriodo } from "@/domain/resumo";
+import { intervaloDoPeriodo, type PedidoResumo, type Resumo, type TipoPeriodo } from "@/domain/resumo";
 
 export const TIPOS: TipoPeriodo[] = ["month", "semester", "year"];
 export type Resumos = Record<TipoPeriodo, Resumo | null>;
@@ -31,6 +35,7 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
   const [pedido, setPedido] = useState<PedidoResumo>(pedidoInicial);
   const [resumos, setResumos] = useState<Resumos>(VAZIO);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [lancamentos, setLancamentos] = useState<Lancamento[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
   const carregarResumo = useCallback(async () => {
@@ -47,6 +52,15 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- trocar o card aberto não refaz as consultas
   }, [repos, pedido.ano, pedido.mes]);
 
+  const carregarLancamentos = useCallback(async () => {
+    try {
+      const { inicio, fim } = intervaloDoPeriodo(pedido);
+      setLancamentos(await repos.lancamentos.listar(inicio, fim));
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Erro ao carregar os lançamentos");
+    }
+  }, [repos, pedido]);
+
   const carregarCategorias = useCallback(async () => {
     try {
       setCategorias(await repos.categorias.listar());
@@ -59,6 +73,9 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
     carregarResumo();
   }, [carregarResumo]);
   useEffect(() => {
+    carregarLancamentos();
+  }, [carregarLancamentos]);
+  useEffect(() => {
     carregarCategorias();
   }, [carregarCategorias]);
 
@@ -67,10 +84,30 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
       if (!espacoId) return { ok: false, erro: "Espaço ainda carregando. Tente de novo." };
       const r = await criarLancamento(repos.lancamentos, espacoId, entrada);
       if (!r.ok) setErro(r.erro);
-      else await carregarResumo();
+      else await Promise.all([carregarResumo(), carregarLancamentos()]);
       return r;
     },
-    [repos, espacoId, carregarResumo]
+    [repos, espacoId, carregarResumo, carregarLancamentos]
+  );
+
+  // Editar: o erro de validação aparece na própria linha (o formulário continua aberto).
+  const editar = useCallback(
+    async (id: string, entrada: EntradaEditarLancamento): Promise<Resultado> => {
+      const r = await editarLancamento(repos.lancamentos, id, entrada);
+      if (r.ok) await Promise.all([carregarResumo(), carregarLancamentos()]);
+      return r;
+    },
+    [repos, carregarResumo, carregarLancamentos]
+  );
+
+  const remover = useCallback(
+    async (id: string): Promise<Resultado> => {
+      const r = await removerLancamento(repos.lancamentos, id);
+      if (!r.ok) setErro(r.erro);
+      else await Promise.all([carregarResumo(), carregarLancamentos()]);
+      return r;
+    },
+    [repos, carregarResumo, carregarLancamentos]
   );
 
   const novaCategoria = useCallback(
@@ -84,5 +121,5 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
     [repos, espacoId, carregarCategorias]
   );
 
-  return { pedido, setPedido, resumos, resumo: resumos[pedido.tipo], categorias, erro, lancar, novaCategoria };
+  return { pedido, setPedido, resumos, resumo: resumos[pedido.tipo], categorias, lancamentos, erro, lancar, novaCategoria, editar, remover };
 }

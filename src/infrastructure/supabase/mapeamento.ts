@@ -6,7 +6,7 @@ import { centavosParaReais, reaisParaCentavos } from "@/domain/dinheiro";
 import type { Divida, ModoRenegociacao, Negociacao, Parcela, StatusDivida } from "@/domain/divida";
 import type { Convite, Membro, Papel, StatusConvite } from "@/domain/espaco";
 import type { Ativo, Movimento, TipoAtivo, TipoMovimento } from "@/domain/investimento";
-import type { NovoLancamento } from "@/domain/lancamento";
+import type { EdicaoLancamento, Lancamento, NovoLancamento } from "@/domain/lancamento";
 
 type Numerico = number | string; // numeric do Postgres pode chegar como número ou texto
 
@@ -107,6 +107,38 @@ export function lancamentoParaBanco(espacoId: string, n: NovoLancamento) {
     allowance_id: n.mesadaId,
     paid_by: n.pagoPor,
     description: n.descricao,
+  };
+}
+
+export type LinhaLancamento = {
+  id: string;
+  type: TipoLancamento;
+  amount: Numerico;
+  occurred_on: string;
+  category_id: string | null;
+  description: string | null;
+  paid_by: string | null;
+};
+
+export function lancamentoDoBanco(l: LinhaLancamento): Lancamento {
+  return {
+    id: l.id,
+    tipo: l.type,
+    valor: reaisParaCentavos(l.amount),
+    data: l.occurred_on,
+    categoriaId: l.category_id,
+    descricao: l.description,
+    pagoPor: l.paid_by,
+  };
+}
+
+export function edicaoParaBanco(e: EdicaoLancamento) {
+  return {
+    type: e.tipo,
+    amount: centavosParaReais(e.valor),
+    occurred_on: e.data,
+    category_id: e.categoriaId,
+    description: e.descricao,
   };
 }
 

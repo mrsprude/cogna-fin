@@ -13,3 +13,17 @@ export type NovoLancamento = {
   pagoPor: string | null; // id do usuário
   descricao: string | null;
 };
+
+/** Lançamento já gravado, como aparece na lista do Painel. */
+export type Lancamento = {
+  id: string;
+  tipo: TipoLancamento;
+  valor: Centavos;
+  data: string;
+  categoriaId: string | null;
+  descricao: string | null;
+  pagoPor: string | null;
+};
+
+/** Campos que podem ser editados (quem pagou e a mesada ficam como estão). */
+export type EdicaoLancamento = Pick<NovoLancamento, "tipo" | "valor" | "data" | "categoriaId" | "descricao">;

@@ -89,6 +89,25 @@ flowchart TD
   l10 --> l11([Painel mostra o resumo])
 ```
 
+### Editar ou remover um lançamento (lista do Painel)
+
+Só existe na versão Mermaid por enquanto: o arquivo `.bpmn` deste fluxo ainda não tem esta parte.
+
+```mermaid
+flowchart TD
+  e1([Lançou algo errado]) --> e2[Abre o card do período<br/>e acha a linha na lista]
+  e2 --> e3{Editar ou remover?}
+  e3 -- editar --> e4[Corrige tipo, valor, data,<br/>categoria ou descrição]
+  e4 --> e5{Valor e data válidos?}
+  e5 -- não --> e6[Mostra o erro na linha<br/>formulário continua aberto]
+  e5 -- sim --> e7[(update transactions<br/>RLS confere membro)]
+  e3 -- remover --> e8{Confirma a pergunta<br/>Remover...?}
+  e8 -- não --> e2
+  e8 -- sim --> e9[(delete transactions<br/>RLS confere membro)]
+  e7 --> e10([Recarrega cards, gráfico e lista])
+  e9 --> e10
+```
+
 ### Definir teto mensal (tela Categorias)
 
 ```mermaid

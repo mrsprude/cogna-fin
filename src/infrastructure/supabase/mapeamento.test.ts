@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoriaDoBanco, dividaDoBanco, lancamentoParaBanco } from "./mapeamento";
+import { categoriaDoBanco, dividaDoBanco, edicaoParaBanco, lancamentoDoBanco, lancamentoParaBanco } from "./mapeamento";
 
 describe("mapeamento banco <-> domínio", () => {
   it("dívida com negociação: reais viram centavos e parcelas ficam em ordem", () => {
@@ -41,6 +41,30 @@ describe("mapeamento banco <-> domínio", () => {
   it("categoria com e sem teto", () => {
     expect(categoriaDoBanco({ id: "c", name: "Mercado", kind: "expense", monthly_budget: 800.5 }).tetoMensal).toBe(80050);
     expect(categoriaDoBanco({ id: "c", name: "Salário", kind: "income", monthly_budget: null }).tetoMensal).toBeNull();
+  });
+
+  it("lançamento lido do banco: valor em texto vira centavos", () => {
+    expect(
+      lancamentoDoBanco({
+        id: "t1",
+        type: "expense",
+        amount: "89.90",
+        occurred_on: "2026-12-05",
+        category_id: "c1",
+        description: null,
+        paid_by: "u1",
+      })
+    ).toEqual({ id: "t1", tipo: "expense", valor: 8990, data: "2026-12-05", categoriaId: "c1", descricao: null, pagoPor: "u1" });
+  });
+
+  it("edição: só os campos editáveis, sem espaço, mesada nem quem pagou", () => {
+    expect(edicaoParaBanco({ tipo: "income", valor: 500000, data: "2026-12-01", categoriaId: null, descricao: "Salário" })).toEqual({
+      type: "income",
+      amount: 5000,
+      occurred_on: "2026-12-01",
+      category_id: null,
+      description: "Salário",
+    });
   });
 
   it("lançamento: centavos viram reais e campos vão em snake_case", () => {

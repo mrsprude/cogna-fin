@@ -12,6 +12,7 @@ import { createClient } from "@/infrastructure/supabase/client";
 import { CardsPeriodo, tituloDoPeriodo } from "@/presentation/painel/CardsPeriodo";
 import { FiltroPeriodo } from "@/presentation/painel/FiltroPeriodo";
 import { FormLancamento } from "@/presentation/painel/FormLancamento";
+import { ListaLancamentos } from "@/presentation/painel/ListaLancamentos";
 import { ResumoPeriodo } from "@/presentation/painel/ResumoPeriodo";
 import { type RepositoriosPainel, usePainel } from "@/presentation/painel/usePainel";
 import { useEspaco } from "@/presentation/useEspaco";
@@ -27,7 +28,8 @@ export default function PainelPage() {
     return { repos, espacoRepo: new SupabaseEspacoRepository(db) };
   }, []);
   const { espacoId, usuarioId } = useEspaco(espacoRepo);
-  const { pedido, setPedido, resumos, resumo, categorias, erro, lancar, novaCategoria } = usePainel(repos, espacoId);
+  const { pedido, setPedido, resumos, resumo, categorias, lancamentos, erro, lancar, novaCategoria, editar, remover } =
+    usePainel(repos, espacoId);
 
   return (
     <>
@@ -37,6 +39,13 @@ export default function PainelPage() {
       <CardsPeriodo pedido={pedido} resumos={resumos} onEscolher={(tipo) => setPedido({ ...pedido, tipo })} />
       {resumo && <ResumoPeriodo resumo={resumo} titulo={tituloDoPeriodo(pedido.tipo, pedido)} />}
       <FormLancamento categorias={categorias} usuarioId={usuarioId} onLancar={lancar} onCriarCategoria={novaCategoria} />
+      <ListaLancamentos
+        titulo={tituloDoPeriodo(pedido.tipo, pedido)}
+        lancamentos={lancamentos}
+        categorias={categorias}
+        onEditar={editar}
+        onRemover={remover}
+      />
     </>
   );
 }

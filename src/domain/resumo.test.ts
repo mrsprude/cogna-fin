@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fracaoGasta, usoDosTetos } from "./resumo";
+import { fracaoGasta, intervaloDoPeriodo, usoDosTetos } from "./resumo";
 
 describe("usoDosTetos", () => {
   it("soma só as categorias com teto", () => {
@@ -24,5 +24,19 @@ describe("fracaoGasta", () => {
   it("sem receitas: 0 se não gastou, acima de 100% se gastou", () => {
     expect(fracaoGasta(0, 0)).toBe(0);
     expect(fracaoGasta(0, 500)).toBeGreaterThan(1);
+  });
+});
+
+describe("intervaloDoPeriodo", () => {
+  it("mês: do dia 1 ao último dia (fevereiro bissexto)", () => {
+    expect(intervaloDoPeriodo({ tipo: "month", ano: 2028, mes: 2 })).toEqual({ inicio: "2028-02-01", fim: "2028-02-29" });
+    expect(intervaloDoPeriodo({ tipo: "month", ano: 2026, mes: 4 })).toEqual({ inicio: "2026-04-01", fim: "2026-04-30" });
+  });
+  it("semestre segue o mês", () => {
+    expect(intervaloDoPeriodo({ tipo: "semester", ano: 2026, mes: 3 })).toEqual({ inicio: "2026-01-01", fim: "2026-06-30" });
+    expect(intervaloDoPeriodo({ tipo: "semester", ano: 2026, mes: 12 })).toEqual({ inicio: "2026-07-01", fim: "2026-12-31" });
+  });
+  it("ano inteiro", () => {
+    expect(intervaloDoPeriodo({ tipo: "year", ano: 2026, mes: 5 })).toEqual({ inicio: "2026-01-01", fim: "2026-12-31" });
   });
 });

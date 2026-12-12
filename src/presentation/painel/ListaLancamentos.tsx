@@ -1,0 +1,149 @@
+"use client";
+
+// Receitas e despesas do período aberto, com Editar e Remover em cada linha.
+// Parcelas de dívida não aparecem aqui: são controladas na tela Dívidas.
+
+import { useState } from "react";
+import type { EntradaEditarLancamento } from "@/application/editarLancamento";
+import type { Resultado } from "@/application/resultado";
+import type { Categoria, TipoLancamento } from "@/domain/categoria";
+import type { Lancamento } from "@/domain/lancamento";
+import { brlCentavos, centavosParaTexto, dataBR } from "@/presentation/format";
+
+type Props = {
+  titulo: string;
+  lancamentos: Lancamento[] | null;
+  categorias: Categoria[];
+  onEditar: (id: string, entrada: EntradaEditarLancamento) => Promise<Resultado>;
+  onRemover: (id: string) => Promise<Resultado>;
+};
+
+export function ListaLancamentos({ titulo, lancamentos, categorias, onEditar, onRemover }: Props) {
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const nomeCategoria = (id: string | null) => categorias.find((c) => c.id === id)?.nome ?? "Sem categoria";
+
+  async function remover(l: Lancamento) {
+    const tipo = l.tipo === "expense" ? "a despesa" : "a receita";
+    const desc = l.descricao ? ` "${l.descricao}"` : "";
+    if (!window.confirm(`Remover ${tipo}${desc} de ${brlCentavos(l.valor)} (${dataBR(l.data)})?`)) return;
+    await onRemover(l.id);
+  }
+
+  return (
+    <div className="card">
+      <h2>Lançamentos: {titulo}</h2>
+      {lancamentos === null && <p className="muted">Carregando…</p>}
+      {lancamentos?.length === 0 && <p className="muted">Nenhuma receita ou despesa lançada neste período.</p>}
+      {lancamentos && lancamentos.length > 0 && (
+        <table className="lancamentos">
+          <thead>
+            <tr>
+              <th>Data</th><th>Categoria</th><th>Descrição</th><th className="num">Valor</th><th className="acoes" aria-label="Ações" />
+            </tr>
+          </thead>
+          <tbody>
+            {lancamentos.map((l) =>
+              editandoId === l.id ? (
+                <LinhaEdicao
+                  key={l.id}
+                  lancamento={l}
+                  categorias={categorias}
+                  onCancelar={() => setEditandoId(null)}
+                  onSalvar={async (entrada) => {
+                    const r = await onEditar(l.id, entrada);
+                    if (r.ok) setEditandoId(null);
+                    return r;
+                  }}
+                />
+              ) : (
+                <tr key={l.id}>
+                  <td>{dataBR(l.data)}</td>
+                  <td>{nomeCategoria(l.categoriaId)}</td>
+                  <td>{l.descricao ?? <span className="muted">—</span>}</td>
+                  <td className={`num ${l.tipo === "income" ? "pos" : ""}`}>
+                    {l.tipo === "income" ? "+ " : "− "}
+                    {brlCentavos(l.valor)}
+                  </td>
+                  <td className="acoes">
+                    <button type="button" className="ghost" onClick={() => setEditandoId(l.id)} disabled={editandoId !== null}>
+                      Editar
+                    </button>
+                    <button type="button" className="ghost perigo" onClick={() => remover(l)} disabled={editandoId !== null}>
+                      Remover
+                    </button>
+                  </td>
+                </tr>
+              )
+            )}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+type PropsEdicao = {
+  lancamento: Lancamento;
+  categorias: Categoria[];
+  onSalvar: (entrada: EntradaEditarLancamento) => Promise<Resultado>;
+  onCancelar: () => void;
+};
+
+function LinhaEdicao({ lancamento, categorias, onSalvar, onCancelar }: PropsEdicao) {
+  const [tipo, setTipo] = useState<TipoLancamento>(lancamento.tipo);
+  const [valor, setValor] = useState(centavosParaTexto(lancamento.valor));
+  const [dia, setDia] = useState(lancamento.data);
+  const [catId, setCatId] = useState(lancamento.categoriaId ?? "");
+  const [desc, setDesc] = useState(lancamento.descricao ?? "");
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState(false);
+
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    setSalvando(true);
+    setErro(null);
+    const r = await onSalvar({ tipo, valor, data: dia, categoriaId: catId, descricao: desc });
+    setSalvando(false);
+    if (!r.ok) setErro(r.erro);
+  }
+
+  return (
+    <tr className="editando">
+      <td colSpan={5}>
+        <form className="row" onSubmit={salvar}>
+          <label>
+            Tipo
+            <select value={tipo} onChange={(e) => { setTipo(e.target.value as TipoLancamento); setCatId(""); }}>
+              <option value="expense">Despesa</option>
+              <option value="income">Receita</option>
+            </select>
+          </label>
+          <label>
+            Valor (R$)
+            <input required inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} style={{ width: 110 }} />
+          </label>
+          <label>
+            Data
+            <input type="date" required value={dia} onChange={(e) => setDia(e.target.value)} />
+          </label>
+          <label>
+            Categoria
+            <select value={catId} onChange={(e) => setCatId(e.target.value)}>
+              <option value="">Sem categoria</option>
+              {categorias.filter((c) => c.tipo === tipo).map((c) => (
+                <option key={c.id} value={c.id}>{c.nome}</option>
+              ))}
+            </select>
+          </label>
+          <label style={{ flex: 1, minWidth: 140 }}>
+            Descrição
+            <input value={desc} onChange={(e) => setDesc(e.target.value)} />
+          </label>
+          <button disabled={salvando}>{salvando ? "Salvando…" : "Salvar"}</button>
+          <button type="button" className="ghost" onClick={onCancelar} disabled={salvando}>Cancelar</button>
+        </form>
+        {erro && <p className="error" style={{ margin: "8px 0 0" }}>{erro}</p>}
+      </td>
+    </tr>
+  );
+}

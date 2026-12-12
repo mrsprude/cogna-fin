@@ -140,7 +140,12 @@ describe("pagarParcela", () => {
 describe("criarLancamento", () => {
   const repoQueGuarda = () => {
     const recebidos: unknown[] = [];
-    const repo: LancamentoRepository = { criar: async (...a) => void recebidos.push(a) };
+    const repo: LancamentoRepository = {
+      criar: async (...a) => void recebidos.push(a),
+      listar: async () => [],
+      atualizar: async () => undefined,
+      remover: async () => undefined,
+    };
     return { repo, recebidos };
   };
   const entrada = { tipo: "expense" as const, data: "2026-03-01", categoriaId: "", pagoPor: "u1", descricao: "" };

@@ -42,3 +42,14 @@ export function fracaoGasta(receitas: number, despesas: number): number {
   if (receitas > 0) return despesas / receitas;
   return despesas > 0 ? 2 : 0;
 }
+
+/** Primeiro e último dia ("AAAA-MM-DD") do período pedido; o semestre segue o mês. */
+export function intervaloDoPeriodo(p: Pick<PedidoResumo, "tipo" | "ano" | "mes">): { inicio: string; fim: string } {
+  let primeiro = p.mes;
+  let ultimo = p.mes;
+  if (p.tipo === "year") [primeiro, ultimo] = [1, 12];
+  else if (p.tipo === "semester") [primeiro, ultimo] = p.mes <= 6 ? [1, 6] : [7, 12];
+  const diasNoMes = new Date(Date.UTC(p.ano, ultimo, 0)).getUTCDate();
+  const dois = (n: number) => String(n).padStart(2, "0");
+  return { inicio: `${p.ano}-${dois(primeiro)}-01`, fim: `${p.ano}-${dois(ultimo)}-${dois(diasNoMes)}` };
+}

@@ -8,6 +8,7 @@ import type { Divida, NovaDivida, Renegociacao } from "./divida";
 import type { Convite, Membro } from "./espaco";
 import type { Ativo, NovoAtivo, NovoMovimento } from "./investimento";
 import type { EdicaoLancamento, Lancamento, NovoLancamento } from "./lancamento";
+import type { EdicaoMeta, Meta, NovaMeta, StatusMeta } from "./meta";
 import type { PedidoResumo, Resumo } from "./resumo";
 
 export interface DividaRepository {
@@ -60,4 +61,14 @@ export interface InvestimentoRepository {
   cadastrar(espacoId: string, ativo: NovoAtivo): Promise<void>;
   registrarMovimento(espacoId: string, movimento: NovoMovimento): Promise<void>;
   excluirMovimento(movimentoId: string): Promise<void>;
+}
+
+export interface MetaRepository {
+  /** Metas de um ano do espaço de quem está logado. */
+  listar(ano: number): Promise<Meta[]>;
+  criar(espacoId: string, meta: NovaMeta): Promise<void>;
+  editar(id: string, edicao: EdicaoMeta): Promise<void>;
+  atualizarValor(id: string, valorAtual: Centavos): Promise<void>;
+  mudarStatus(id: string, status: StatusMeta): Promise<void>;
+  remover(id: string): Promise<void>;
 }

@@ -24,3 +24,26 @@ export const textoOpcional = z
   .transform((t) => (t && t.trim() !== "" ? t.trim() : null));
 
 export const tipoLancamento = z.enum(["expense", "income"]);
+
+/** Valor opcional em reais: vazio vira null; se preenchido, precisa ser maior que zero. */
+export const valorOpcionalEmReais = (mensagem: string) =>
+  z
+    .string()
+    .nullish()
+    .transform((texto, ctx) => {
+      if (!texto || texto.trim() === "") return null;
+      const centavos = paraCentavos(texto);
+      if (centavos === null || centavos <= 0) {
+        ctx.addIssue({ code: "custom", message: mensagem });
+        return z.NEVER;
+      }
+      return centavos;
+    });
+
+/** Data opcional "AAAA-MM-DD": vazio vira null. */
+export const dataOpcional = (mensagem: string) =>
+  z
+    .string()
+    .nullish()
+    .transform((t) => (t && t.trim() !== "" ? t.trim() : null))
+    .refine((t) => t === null || /^\d{4}-\d{2}-\d{2}$/.test(t), { message: mensagem });

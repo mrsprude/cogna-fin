@@ -7,44 +7,53 @@ A função repassa o token do usuário ao Supabase (PostgREST), então as regras
 RLS continuam valendo: cada pessoa só enxerga os dados do próprio espaço.
 Usa apenas a biblioteca padrão do Python.
 """
+from __future__ import annotations
+
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
-from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler
-from urllib.parse import parse_qs, quote, urlparse
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+# Permite importar a pasta backend/ (na raiz do projeto) a partir de api/.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from backend.domain.resumo import (  # noqa: E402
+    Categoria,
+    LinhaFluxo,
+    Periodo,
+    Resumo,
+    calcular_periodo,
+    calcular_resumo,
+)
 
 PAGE = 1000
 
 
-def env(name):
+def env(name: str) -> str:
     """Aceita SUPABASE_URL/SUPABASE_ANON_KEY ou as versões NEXT_PUBLIC_ delas."""
     return os.environ.get(name) or os.environ.get("NEXT_PUBLIC_" + name) or ""
-MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
 
 
-def periodo(q):
-    """Devolve (primeiro dia, primeiro dia depois do período, lista de meses)."""
-    kind = q.get("period", ["month"])[0]
-    year = int(q.get("year", [date.today().year])[0])
-    if kind == "year":
-        first, count = 1, 12
-    elif kind == "semester":
-        sem = int(q.get("semester", [1 if date.today().month <= 6 else 2])[0])
-        first, count = (1, 6) if sem == 1 else (7, 6)
-    else:
-        first, count = int(q.get("month", [date.today().month])[0]), 1
-    if not 1 <= first <= 12:
-        raise ValueError("mês inválido")
-    months = [date(year, first + i, 1) for i in range(count)]
-    end = date(year + 1, 1, 1) if first + count > 12 else date(year, first + count, 1)
-    return kind, months[0], end, months
+def periodo_da_query(q: dict[str, list[str]]) -> Periodo:
+    """Lê period/year/month/semester da URL (com os padrões de hoje)."""
+    hoje = date.today()
+    tipo = q.get("period", ["month"])[0]
+    ano = int(q.get("year", [str(hoje.year)])[0])
+    mes = semestre = 0
+    if tipo == "semester":
+        semestre = int(q.get("semester", ["1" if hoje.month <= 6 else "2"])[0])
+    elif tipo != "year":
+        mes = int(q.get("month", [str(hoje.month)])[0])
+    return calcular_periodo(tipo, ano, mes, semestre)
 
 
-def fetch_all(path, token):
+def fetch_all(path: str, token: str) -> list[dict[str, Any]]:
     base = env("SUPABASE_URL").rstrip("/")
     key = env("SUPABASE_ANON_KEY")
     rows, offset = [], 0
@@ -66,74 +75,67 @@ def fetch_all(path, token):
         offset += PAGE
 
 
-def build_summary(token, query):
-    kind, start, end, months = periodo(query)
+def centavos(valor: Decimal | int | float | None) -> int | None:
+    """Converte o valor do banco (reais, numeric(12,2)) para centavos."""
+    if valor is None:
+        return None
+    return int((Decimal(str(valor)) * 100).to_integral_value())
+
+
+def reais(valor: int) -> float:
+    return valor / 100
+
+
+def resumo_para_json(r: Resumo) -> dict[str, Any]:
+    """Formato devolvido ao front (valores em reais), igual ao de antes."""
+    return {
+        "period": r.periodo.tipo,
+        "start": r.periodo.inicio.isoformat(),
+        "end": r.periodo.fim.isoformat(),
+        "income": reais(r.receitas),
+        "expense": reais(r.despesas),
+        "balance": reais(r.saldo),
+        "debt_installments": reais(r.parcelas_dividas),
+        "by_month": [
+            {
+                "month": m.mes,
+                "label": m.rotulo,
+                "income": reais(m.receitas),
+                "expense": reais(m.despesas),
+                "balance": reais(m.saldo),
+            }
+            for m in r.por_mes
+        ],
+        "by_category": [
+            {"name": c.nome, "total": reais(c.total), "budget": reais(c.teto) if c.teto is not None else None}
+            for c in r.por_categoria
+        ],
+    }
+
+
+def build_summary(token: str, query: dict[str, list[str]]) -> dict[str, Any]:
+    periodo = periodo_da_query(query)
 
     flow = fetch_all(
         "monthly_cashflow?select=month,type,category_id,debt_installment_id,amount"
-        f"&month=gte.{start.isoformat()}&month=lt.{end.isoformat()}",
+        f"&month=gte.{periodo.inicio.isoformat()}&month=lt.{periodo.fim.isoformat()}",
         token,
     )
-    cats = {c["id"]: c for c in fetch_all("categories?select=id,name,color,monthly_budget", token)}
-
-    income = expense = debt_total = Decimal(0)
-    by_month = {m.isoformat(): {"income": Decimal(0), "expense": Decimal(0)} for m in months}
-    by_cat = defaultdict(Decimal)
-
-    for r in flow:
-        amount = r["amount"]
-        slot = by_month.setdefault(r["month"], {"income": Decimal(0), "expense": Decimal(0)})
-        if r["type"] == "income":
-            income += amount
-            slot["income"] += amount
-        else:
-            expense += amount
-            slot["expense"] += amount
-            if r["debt_installment_id"]:
-                debt_total += amount
-                by_cat["__dividas__"] += amount
-            else:
-                by_cat[r["category_id"] or "__sem__"] += amount
-
-    categories = []
-    for cid, total in by_cat.items():
-        if cid == "__dividas__":
-            name, budget = "Dívidas (parcelas)", None
-        elif cid == "__sem__":
-            name, budget = "Sem categoria", None
-        else:
-            c = cats.get(cid, {})
-            name, budget = c.get("name", "Categoria removida"), c.get("monthly_budget")
-        categories.append(
-            {
-                "name": name,
-                "total": float(total),
-                # O teto é mensal; no semestre/ano comparamos com teto x nº de meses.
-                "budget": float(budget * len(months)) if budget is not None else None,
-            }
+    linhas = [
+        LinhaFluxo(
+            mes=r["month"],
+            tipo=r["type"],
+            categoria_id=r["category_id"],
+            parcela_id=r["debt_installment_id"],
+            centavos=centavos(r["amount"]) or 0,
         )
-    categories.sort(key=lambda c: c["total"], reverse=True)
-
-    return {
-        "period": kind,
-        "start": start.isoformat(),
-        "end": end.isoformat(),
-        "income": float(income),
-        "expense": float(expense),
-        "balance": float(income - expense),
-        "debt_installments": float(debt_total),
-        "by_month": [
-            {
-                "month": k,
-                "label": MESES[int(k[5:7]) - 1],
-                "income": float(v["income"]),
-                "expense": float(v["expense"]),
-                "balance": float(v["income"] - v["expense"]),
-            }
-            for k, v in sorted(by_month.items())
-        ],
-        "by_category": categories,
+        for r in flow
+    ]
+    categorias = {
+        c["id"]: Categoria(id=c["id"], nome=c["name"], teto_mensal_centavos=centavos(c.get("monthly_budget")))
+        for c in fetch_all("categories?select=id,name,color,monthly_budget", token)
     }
+    return resumo_para_json(calcular_resumo(periodo, linhas, categorias))
 
 
 class handler(BaseHTTPRequestHandler):

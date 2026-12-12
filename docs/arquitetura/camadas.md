@@ -47,11 +47,16 @@ flowchart TB
   pages["src/app/**/page.tsx<br/>tela + regra + acesso ao banco<br/>tudo no mesmo arquivo"]
   lib["src/lib<br/>supabase/, format.ts, useHousehold.ts"]
   sql[("Funções SQL<br/>renegotiate_debt, create_household,<br/>accept_invite")]
-  py["api/summary.py<br/>HTTP + cálculo + acesso ao banco<br/>no mesmo arquivo"]
+  py["api/summary.py<br/>HTTP + acesso ao banco"]
+  dom["backend/domain/resumo.py<br/>cálculo do resumo em centavos<br/>(testado em tests/)"]
 
   pages --> lib
   pages --> sql
+  py --> dom
 ```
+
+Fase A1 concluída: o cálculo do resumo já está no domínio Python. Ainda faltam o repositório
+e o caso de uso (A2) e deixar o handler fino (A3).
 
 As camadas ainda não existem. A refatoração é a etapa 3 do `docs/plano.md` e será feita aos poucos,
 sem mudar o comportamento do app.

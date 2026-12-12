@@ -25,7 +25,7 @@ Variáveis em `.env.local` (modelo em `.env.example`): `NEXT_PUBLIC_SUPABASE_URL
 ## Testes e checagens
 
 - TypeScript: `npm run lint` (roda `tsc --noEmit`)
-- Python: `python3 -m unittest discover tests` (planejado; a pasta `tests/` ainda não existe)
+- Python: `python3 -m unittest discover tests` (na raiz do projeto)
 - TypeScript com Vitest: só se a usuária aprovar a dependência
 
 ## Segurança (obrigatório)

@@ -60,6 +60,6 @@ flowchart TB
   py -.->|"cria e injeta"| repo
 ```
 
-- **Python:** camadas prontas (fases A1 e A2). Falta validar na Vercel que `backend/` vai junto no deploy (A3).
+- **Python:** camadas prontas (fases A1 a A3), validadas também na Vercel.
 - **TypeScript:** camadas ainda não existem (fase B). A refatoração segue a etapa 3 do `docs/plano.md`,
   aos poucos e sem mudar o comportamento do app.

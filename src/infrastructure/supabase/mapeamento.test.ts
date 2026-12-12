@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { categoriaDoBanco, dividaDoBanco, edicaoParaBanco, lancamentoDoBanco, lancamentoParaBanco } from "./mapeamento";
+import {
+  categoriaDoBanco,
+  dividaDoBanco,
+  edicaoParaBanco,
+  lancamentoDoBanco,
+  lancamentoParaBanco,
+  metaDoBanco,
+  novaMetaParaBanco,
+} from "./mapeamento";
 
 describe("mapeamento banco <-> domínio", () => {
   it("dívida com negociação: reais viram centavos e parcelas ficam em ordem", () => {
@@ -110,5 +118,39 @@ describe("investimentos", () => {
     });
     const semMovimentos = ativoDoBanco({ id: "i2", name: "FII X", asset_type: "fii", institution: "B", investment_entries: null });
     expect(semMovimentos.movimentos).toEqual([]);
+  });
+});
+
+describe("metas", () => {
+  it("lida do banco: valores viram centavos, alvo pode faltar", () => {
+    const linha = {
+      id: "g1",
+      year: 2026,
+      title: "Reserva",
+      kind: "savings" as const,
+      target_amount: "10000.00",
+      current_amount: 2500.5,
+      due_date: "2026-12-31",
+      status: "active" as const,
+      notes: null,
+    };
+    expect(metaDoBanco(linha)).toEqual({
+      id: "g1",
+      ano: 2026,
+      titulo: "Reserva",
+      tipo: "savings",
+      valorAlvo: 1000000,
+      valorAtual: 250050,
+      prazo: "2026-12-31",
+      status: "active",
+      observacoes: null,
+    });
+    expect(metaDoBanco({ ...linha, target_amount: null }).valorAlvo).toBeNull();
+  });
+
+  it("nova meta vai em reais e snake_case, sem valor atual nem status", () => {
+    expect(
+      novaMetaParaBanco("h1", { ano: 2026, titulo: "Viagem", tipo: "other", valorAlvo: 500000, prazo: null, observacoes: "julho" })
+    ).toEqual({ household_id: "h1", year: 2026, title: "Viagem", kind: "other", target_amount: 5000, due_date: null, notes: "julho" });
   });
 });

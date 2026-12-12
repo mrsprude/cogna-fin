@@ -7,6 +7,7 @@ import type { Divida, ModoRenegociacao, Negociacao, Parcela, StatusDivida } from
 import type { Convite, Membro, Papel, StatusConvite } from "@/domain/espaco";
 import type { Ativo, Movimento, TipoAtivo, TipoMovimento } from "@/domain/investimento";
 import type { EdicaoLancamento, Lancamento, NovoLancamento } from "@/domain/lancamento";
+import type { EdicaoMeta, Meta, NovaMeta, StatusMeta, TipoMeta } from "@/domain/meta";
 
 type Numerico = number | string; // numeric do Postgres pode chegar como número ou texto
 
@@ -163,4 +164,44 @@ export function ativoDoBanco(l: LinhaInvestimento): Ativo {
     instituicao: l.institution,
     movimentos: (l.investment_entries ?? []).map(movimentoDoBanco),
   };
+}
+
+export type LinhaMeta = {
+  id: string;
+  year: number;
+  title: string;
+  kind: TipoMeta;
+  target_amount: Numerico | null;
+  current_amount: Numerico;
+  due_date: string | null;
+  status: StatusMeta;
+  notes: string | null;
+};
+
+export function metaDoBanco(l: LinhaMeta): Meta {
+  return {
+    id: l.id,
+    ano: l.year,
+    titulo: l.title,
+    tipo: l.kind,
+    valorAlvo: l.target_amount === null ? null : reaisParaCentavos(l.target_amount),
+    valorAtual: reaisParaCentavos(l.current_amount),
+    prazo: l.due_date,
+    status: l.status,
+    observacoes: l.notes,
+  };
+}
+
+export function edicaoMetaParaBanco(e: EdicaoMeta) {
+  return {
+    title: e.titulo,
+    kind: e.tipo,
+    target_amount: e.valorAlvo === null ? null : centavosParaReais(e.valorAlvo),
+    due_date: e.prazo,
+    notes: e.observacoes,
+  };
+}
+
+export function novaMetaParaBanco(espacoId: string, m: NovaMeta) {
+  return { household_id: espacoId, year: m.ano, ...edicaoMetaParaBanco(m) };
 }

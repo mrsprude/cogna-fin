@@ -5,6 +5,7 @@
 
 import { passouDoTeto, percentualDoTeto, type Resumo } from "@/domain/resumo";
 import { brlCentavos } from "@/presentation/format";
+import { Rosca } from "@/presentation/graficos/Rosca";
 
 export function ResumoPeriodo({ resumo, titulo }: { resumo: Resumo; titulo: string }) {
   return (
@@ -35,8 +36,14 @@ export function ResumoPeriodo({ resumo, titulo }: { resumo: Resumo; titulo: stri
 
       <div className="card">
         <h2>Gastos por categoria</h2>
-        {resumo.porCategoria.length === 0 && <p className="muted">Nenhum gasto neste período.</p>}
-        {resumo.porCategoria.map((c) => (
+        <Rosca
+          titulo="Gastos por categoria"
+          rotuloTotal="Despesas"
+          itens={resumo.porCategoria.map((c) => ({ nome: c.nome, valor: c.total }))}
+          vazio="Nenhum gasto neste período."
+        />
+        {resumo.porCategoria.some((c) => c.teto) && <h2 className="secao" style={{ marginTop: 20 }}>Teto por categoria</h2>}
+        {resumo.porCategoria.filter((c) => c.teto).map((c) => (
           <div key={c.nome} style={{ marginBottom: 12 }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span>{c.nome}</span>

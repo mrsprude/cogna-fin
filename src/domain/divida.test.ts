@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { type Divida, gerarParcelas, quitaAoPagar, saldoEmAberto, somarMeses, totalEmAberto } from "./divida";
+import {
+  type Divida,
+  gerarParcelas,
+  progressoDasDividas,
+  quitaAoPagar,
+  saldoEmAberto,
+  somarMeses,
+  totalEmAberto,
+  totalPago,
+} from "./divida";
 
 describe("gerarParcelas (mesma regra do renegotiate_debt)", () => {
   it("a última parcela absorve o centavo de arredondamento", () => {
@@ -85,6 +94,19 @@ describe("saldo em aberto", () => {
   });
   it("total de várias dívidas", () => {
     expect(totalEmAberto([base, renegociada, { ...base, status: "paid" }])).toBe(210000);
+  });
+});
+
+describe("já pago", () => {
+  it("soma só as parcelas pagas", () => {
+    expect(totalPago(base)).toBe(0);
+    expect(totalPago(renegociada)).toBe(30000);
+  });
+  it("quitada sem parcelas conta o valor original", () => {
+    expect(totalPago({ ...base, status: "paid" })).toBe(150000);
+  });
+  it("progresso de várias dívidas", () => {
+    expect(progressoDasDividas([base, renegociada])).toEqual({ pago: 30000, aPagar: 210000 });
   });
 });
 

@@ -4,7 +4,7 @@
 // src/application; os formulários em src/presentation/dividas.
 
 import { useMemo, useState } from "react";
-import { totalEmAberto } from "@/domain/divida";
+import { progressoDasDividas } from "@/domain/divida";
 import { SupabaseDividaRepository } from "@/infrastructure/repositorios/dividaRepository";
 import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
 import { createClient } from "@/infrastructure/supabase/client";
@@ -12,6 +12,7 @@ import { CartaoDivida } from "@/presentation/dividas/CartaoDivida";
 import { FormNovaDivida } from "@/presentation/dividas/FormNovaDivida";
 import { useDividas } from "@/presentation/dividas/useDividas";
 import { brlCentavos } from "@/presentation/format";
+import { Anel } from "@/presentation/graficos/Anel";
 import { useEspaco } from "@/presentation/useEspaco";
 
 export default function DividasPage() {
@@ -21,6 +22,7 @@ export default function DividasPage() {
   }, []);
   const { espacoId } = useEspaco(espacoRepo);
   const { dividas, erro, cadastrar, renegociar, pagar } = useDividas(repo, espacoId);
+  const progresso = progressoDasDividas(dividas);
   const [renegociandoId, setRenegociandoId] = useState<string | null>(null);
 
   return (
@@ -28,9 +30,18 @@ export default function DividasPage() {
       <h1>Dívidas</h1>
       {erro && <p className="error">{erro}</p>}
 
-      <div className="card stat">
-        <small>Ainda a pagar (considerando renegociações)</small>
-        <strong>{brlCentavos(totalEmAberto(dividas))}</strong>
+      <div className="card">
+        <Anel
+          titulo="Quanto já foi pago"
+          fracao={progresso.pago + progresso.aPagar > 0 ? progresso.pago / (progresso.pago + progresso.aPagar) : 0}
+          legenda={
+            <>
+              Já pago: <strong>{brlCentavos(progresso.pago)}</strong>
+              <br />
+              Ainda a pagar (considerando renegociações): <strong>{brlCentavos(progresso.aPagar)}</strong>
+            </>
+          }
+        />
       </div>
 
       <FormNovaDivida onCadastrar={cadastrar} />

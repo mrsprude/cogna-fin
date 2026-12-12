@@ -6,17 +6,21 @@
 import { useMemo, useState } from "react";
 import { totalEmAberto } from "@/domain/divida";
 import { SupabaseDividaRepository } from "@/infrastructure/repositorios/dividaRepository";
+import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
 import { createClient } from "@/infrastructure/supabase/client";
-import { useHousehold } from "@/lib/useHousehold";
 import { CartaoDivida } from "@/presentation/dividas/CartaoDivida";
 import { FormNovaDivida } from "@/presentation/dividas/FormNovaDivida";
 import { useDividas } from "@/presentation/dividas/useDividas";
 import { brlCentavos } from "@/presentation/format";
+import { useEspaco } from "@/presentation/useEspaco";
 
 export default function DividasPage() {
-  const { householdId } = useHousehold();
-  const repo = useMemo(() => new SupabaseDividaRepository(createClient()), []);
-  const { dividas, erro, cadastrar, renegociar, pagar } = useDividas(repo, householdId);
+  const { repo, espacoRepo } = useMemo(() => {
+    const db = createClient();
+    return { repo: new SupabaseDividaRepository(db), espacoRepo: new SupabaseEspacoRepository(db) };
+  }, []);
+  const { espacoId } = useEspaco(espacoRepo);
+  const { dividas, erro, cadastrar, renegociar, pagar } = useDividas(repo, espacoId);
   const [renegociandoId, setRenegociandoId] = useState<string | null>(null);
 
   return (

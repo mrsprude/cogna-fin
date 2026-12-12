@@ -27,6 +27,7 @@ function dividaRepoFalso() {
 function espacoRepoFalso(aceitar: () => Promise<string> = async () => "h1") {
   const chamadas: [string, ...unknown[]][] = [];
   const repo: EspacoRepository = {
+    usuarioLogadoId: async () => "u1",
     meuEspacoId: async () => null,
     criar: async (...a) => (chamadas.push(["criar", ...a]), "h1"),
     aceitarConvite: aceitar,

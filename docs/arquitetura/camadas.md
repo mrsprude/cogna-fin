@@ -42,29 +42,18 @@ flowchart TB
 
 ## Hoje (estado atual)
 
-```mermaid
-flowchart TB
-  pages["src/app/**/page.tsx<br/>tela + regra + acesso ao banco<br/>tudo no mesmo arquivo"]
-  lib["src/lib/useHousehold.ts<br/>src/infrastructure/supabase (clientes)<br/>src/presentation/format.ts"]
-  sql[("Funções SQL<br/>renegotiate_debt, create_household,<br/>accept_invite")]
-  py["api/summary.py<br/>handler HTTP fino"]
-  uc["backend/application/gerar_resumo.py<br/>caso de uso"]
-  dom["backend/domain/<br/>resumo.py (cálculo em centavos)<br/>repositorios.py (interface)"]
-  repo["backend/infrastructure/supabase_repo.py<br/>lê o Supabase com o token do usuário"]
+A refatoração da etapa 3 terminou (2026-12-11): o código segue o diagrama "Alvo" acima.
 
-  pages --> lib
-  pages --> sql
-  py --> uc
-  uc --> dom
-  repo -->|"implementa"| dom
-  py -.->|"cria e injeta"| repo
-```
+| Camada | TypeScript | Python |
+|--------|-----------|--------|
+| Rotas finas | `src/app/**/page.tsx`, `src/app/(app)/layout.tsx` (montam repositórios e componentes) | `api/summary.py` |
+| Apresentação | `src/presentation/` — hooks (`useEspaco`, `useDividas`, `usePainel`, `useConvites`), formulários e cartões por tela, `format.ts` | — |
+| Casos de uso | `src/application/` — 9 casos de uso com esquema Zod e `Resultado` | `backend/application/gerar_resumo.py` |
+| Domínio | `src/domain/` — dinheiro em centavos, dívida (parcelas, saldo), categoria, lançamento, espaço, resumo, interfaces de repositório | `backend/domain/` — cálculo do resumo, interface do repositório |
+| Infraestrutura | `src/infrastructure/` — clientes Supabase, conversão banco ↔ domínio, 4 repositórios Supabase e o `ResumoRepository` que chama a função Python | `backend/infrastructure/supabase_repo.py` |
 
-- **Python:** camadas prontas (fases A1 a A3), validadas também na Vercel.
-- **TypeScript:** fase B em andamento. `src/domain/` já tem as entidades (dívida, categoria,
-  lançamento, espaço), as regras puras e as interfaces de repositório; `src/presentation/format.ts`.
-  `src/infrastructure/` tem os clientes Supabase, a conversão banco ↔ domínio e os 4 repositórios.
-  `src/application/` tem 9 casos de uso (um por arquivo), cada um com seu esquema Zod e um
-  `Resultado` (ok ou mensagem de erro). Fase B5: Dívidas e Painel já usam as camadas
-  (`src/presentation/dividas/`, `src/presentation/painel/`); Convite e Onboarding ainda acessam o Supabase direto. A refatoração segue a etapa 3 do `docs/plano.md`,
-  aos poucos e sem mudar o comportamento do app.
+- **Composição:** cada página cria os repositórios (com o cliente Supabase) e os passa aos hooks;
+  os casos de uso recebem os repositórios por parâmetro. Por isso os testes usam repositórios falsos.
+- **Exceções conhecidas:** `src/app/login` e `src/app/auth/*` ainda chamam o Supabase Auth direto
+  (login, cadastro, callback e sair); são só autenticação, sem regra de negócio.
+- **Testes:** `npm test` (Vitest, domínio/casos de uso/conversões) e `python3 -m unittest discover tests`.

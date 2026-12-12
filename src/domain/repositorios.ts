@@ -27,6 +27,8 @@ export interface LancamentoRepository {
 }
 
 export interface EspacoRepository {
+  /** Id do usuário logado, ou null se não há sessão. */
+  usuarioLogadoId(): Promise<string | null>;
   /** Id do espaço do usuário logado, ou null se ainda não tem. */
   meuEspacoId(): Promise<string | null>;
   /** Cria o espaço e põe o usuário como dono (função SQL create_household). */

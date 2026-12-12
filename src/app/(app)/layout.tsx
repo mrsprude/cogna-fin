@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
 import { createClient } from "@/infrastructure/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -7,24 +8,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login");
 
-  const { data: membro, error } = await supabase
-    .from("household_members")
-    .select("household_id")
-    .limit(1)
-    .maybeSingle();
-
   // Erro na consulta não é o mesmo que "ainda não tem espaço": mostra o erro
   // em vez de mandar para o onboarding (isso causava um loop sem explicação).
-  if (error) {
+  let espacoId: string | null = null;
+  let erro: string | null = null;
+  try {
+    espacoId = await new SupabaseEspacoRepository(supabase).meuEspacoId();
+  } catch (e) {
+    erro = e instanceof Error ? e.message : "Erro desconhecido.";
+  }
+  if (erro) {
     return (
       <div className="center">
         <h1>Não foi possível carregar o seu espaço</h1>
-        <p className="error">{error.message}</p>
+        <p className="error">{erro}</p>
         <p className="muted">Tente de novo em instantes. Se o erro continuar, envie esta mensagem para quem cuida do app.</p>
       </div>
     );
   }
-  if (!membro) redirect("/onboarding");
+  if (!espacoId) redirect("/onboarding");
 
   return (
     <div className="shell">

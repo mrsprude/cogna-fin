@@ -13,6 +13,11 @@ import {
 export class SupabaseEspacoRepository implements EspacoRepository {
   constructor(private readonly db: SupabaseClient) {}
 
+  async usuarioLogadoId(): Promise<string | null> {
+    const { data } = await this.db.auth.getUser();
+    return data.user?.id ?? null;
+  }
+
   async meuEspacoId(): Promise<string | null> {
     const { data, error } = await this.db.from("household_members").select("household_id").limit(1).maybeSingle();
     if (error) throw new Error(error.message);

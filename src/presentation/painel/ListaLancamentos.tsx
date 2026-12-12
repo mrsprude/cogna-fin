@@ -8,19 +8,23 @@ import type { EntradaEditarLancamento } from "@/application/editarLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria, TipoLancamento } from "@/domain/categoria";
 import type { Lancamento } from "@/domain/lancamento";
+import type { Mesada } from "@/domain/mesada";
 import { brlCentavos, centavosParaTexto, dataBR } from "@/presentation/format";
+import { CampoMesada } from "./CampoMesada";
 
 type Props = {
   titulo: string;
   lancamentos: Lancamento[] | null;
   categorias: Categoria[];
+  mesadas: Mesada[];
   onEditar: (id: string, entrada: EntradaEditarLancamento) => Promise<Resultado>;
   onRemover: (id: string) => Promise<Resultado>;
 };
 
-export function ListaLancamentos({ titulo, lancamentos, categorias, onEditar, onRemover }: Props) {
+export function ListaLancamentos({ titulo, lancamentos, categorias, mesadas, onEditar, onRemover }: Props) {
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const nomeCategoria = (id: string | null) => categorias.find((c) => c.id === id)?.nome ?? "Sem categoria";
+  const nomeMesada = (id: string | null) => mesadas.find((m) => m.id === id)?.pessoa ?? null;
 
   async function remover(l: Lancamento) {
     const tipo = l.tipo === "expense" ? "a despesa" : "a receita";
@@ -48,6 +52,7 @@ export function ListaLancamentos({ titulo, lancamentos, categorias, onEditar, on
                   key={l.id}
                   lancamento={l}
                   categorias={categorias}
+                  mesadas={mesadas}
                   onCancelar={() => setEditandoId(null)}
                   onSalvar={async (entrada) => {
                     const r = await onEditar(l.id, entrada);
@@ -58,7 +63,10 @@ export function ListaLancamentos({ titulo, lancamentos, categorias, onEditar, on
               ) : (
                 <tr key={l.id}>
                   <td>{dataBR(l.data)}</td>
-                  <td>{nomeCategoria(l.categoriaId)}</td>
+                  <td>
+                    {nomeCategoria(l.categoriaId)}
+                    {nomeMesada(l.mesadaId) && <div className="muted" style={{ fontSize: ".8rem" }}>mesada de {nomeMesada(l.mesadaId)}</div>}
+                  </td>
                   <td>{l.descricao ?? <span className="muted">—</span>}</td>
                   <td className={`num ${l.tipo === "income" ? "pos" : ""}`}>
                     {l.tipo === "income" ? "+ " : "− "}
@@ -85,16 +93,18 @@ export function ListaLancamentos({ titulo, lancamentos, categorias, onEditar, on
 type PropsEdicao = {
   lancamento: Lancamento;
   categorias: Categoria[];
+  mesadas: Mesada[];
   onSalvar: (entrada: EntradaEditarLancamento) => Promise<Resultado>;
   onCancelar: () => void;
 };
 
-function LinhaEdicao({ lancamento, categorias, onSalvar, onCancelar }: PropsEdicao) {
+function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: PropsEdicao) {
   const [tipo, setTipo] = useState<TipoLancamento>(lancamento.tipo);
   const [valor, setValor] = useState(centavosParaTexto(lancamento.valor));
   const [dia, setDia] = useState(lancamento.data);
   const [catId, setCatId] = useState(lancamento.categoriaId ?? "");
   const [desc, setDesc] = useState(lancamento.descricao ?? "");
+  const [mesadaId, setMesadaId] = useState(lancamento.mesadaId ?? "");
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
@@ -102,7 +112,7 @@ function LinhaEdicao({ lancamento, categorias, onSalvar, onCancelar }: PropsEdic
     e.preventDefault();
     setSalvando(true);
     setErro(null);
-    const r = await onSalvar({ tipo, valor, data: dia, categoriaId: catId, descricao: desc });
+    const r = await onSalvar({ tipo, valor, data: dia, categoriaId: catId, mesadaId, descricao: desc });
     setSalvando(false);
     if (!r.ok) setErro(r.erro);
   }
@@ -135,6 +145,7 @@ function LinhaEdicao({ lancamento, categorias, onSalvar, onCancelar }: PropsEdic
               ))}
             </select>
           </label>
+          {tipo === "expense" && <CampoMesada mesadas={mesadas} valor={mesadaId} onMudar={setMesadaId} />}
           <label style={{ flex: 1, minWidth: 140 }}>
             Descrição
             <input value={desc} onChange={(e) => setDesc(e.target.value)} />

@@ -29,7 +29,7 @@ describe("editarLancamento", () => {
     const { repo, atualizados } = repoFalso();
     expect((await editarLancamento(repo, "t1", entrada)).ok).toBe(true);
     expect(atualizados).toEqual([
-      ["t1", { tipo: "expense", valor: 8990, data: "2026-12-05", categoriaId: null, descricao: "Farmácia" }],
+      ["t1", { tipo: "expense", valor: 8990, data: "2026-12-05", categoriaId: null, mesadaId: null, descricao: "Farmácia" }],
     ]);
   });
 
@@ -48,6 +48,15 @@ describe("editarLancamento", () => {
       ok: false,
       erro: "sem permissão",
     });
+  });
+});
+
+describe("mesada no lançamento", () => {
+  it("despesa guarda a mesada; receita perde a mesada", async () => {
+    const { repo, atualizados } = repoFalso();
+    await editarLancamento(repo, "t1", { ...entrada, mesadaId: "m1" });
+    await editarLancamento(repo, "t2", { ...entrada, tipo: "income", mesadaId: "m1" });
+    expect(atualizados.map(([, e]) => e.mesadaId)).toEqual(["m1", null]);
   });
 });
 

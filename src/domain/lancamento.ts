@@ -21,9 +21,10 @@ export type Lancamento = {
   valor: Centavos;
   data: string;
   categoriaId: string | null;
+  mesadaId: string | null;
   descricao: string | null;
   pagoPor: string | null;
 };
 
-/** Campos que podem ser editados (quem pagou e a mesada ficam como estão). */
-export type EdicaoLancamento = Pick<NovoLancamento, "tipo" | "valor" | "data" | "categoriaId" | "descricao">;
+/** Campos que podem ser editados (quem pagou fica como está). */
+export type EdicaoLancamento = Pick<NovoLancamento, "tipo" | "valor" | "data" | "categoriaId" | "mesadaId" | "descricao">;

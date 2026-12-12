@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Mesada" targetNamespace="https://github.com/mrsprude/cogna-fin">
   <bpmn:collaboration id="Collab_Mesada">
-    <bpmn:participant id="Pool_Mesada" name="Mesada por pessoa (PLANEJADO: ainda não há tela)" processRef="Proc_Pool_Mesada" />
+    <bpmn:participant id="Pool_Mesada" name="Mesada por pessoa (tela Mesadas)" processRef="Proc_Pool_Mesada" />
   </bpmn:collaboration>
   <bpmn:process id="Proc_Pool_Mesada" isExecutable="false">
     <bpmn:laneSet id="LS_Pool_Mesada">

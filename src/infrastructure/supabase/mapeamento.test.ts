@@ -5,6 +5,7 @@ import {
   edicaoParaBanco,
   lancamentoDoBanco,
   lancamentoParaBanco,
+  mesadaDoBanco,
   metaDoBanco,
   novaMetaParaBanco,
 } from "./mapeamento";
@@ -59,18 +60,29 @@ describe("mapeamento banco <-> domínio", () => {
         amount: "89.90",
         occurred_on: "2026-12-05",
         category_id: "c1",
+        allowance_id: "m1",
         description: null,
         paid_by: "u1",
       })
-    ).toEqual({ id: "t1", tipo: "expense", valor: 8990, data: "2026-12-05", categoriaId: "c1", descricao: null, pagoPor: "u1" });
+    ).toEqual({
+      id: "t1",
+      tipo: "expense",
+      valor: 8990,
+      data: "2026-12-05",
+      categoriaId: "c1",
+      mesadaId: "m1",
+      descricao: null,
+      pagoPor: "u1",
+    });
   });
 
-  it("edição: só os campos editáveis, sem espaço, mesada nem quem pagou", () => {
-    expect(edicaoParaBanco({ tipo: "income", valor: 500000, data: "2026-12-01", categoriaId: null, descricao: "Salário" })).toEqual({
+  it("edição: só os campos editáveis, sem espaço nem quem pagou", () => {
+    expect(edicaoParaBanco({ tipo: "income", valor: 500000, data: "2026-12-01", categoriaId: null, mesadaId: null, descricao: "Salário" })).toEqual({
       type: "income",
       amount: 5000,
       occurred_on: "2026-12-01",
       category_id: null,
+      allowance_id: null,
       description: "Salário",
     });
   });
@@ -152,5 +164,16 @@ describe("metas", () => {
     expect(
       novaMetaParaBanco("h1", { ano: 2026, titulo: "Viagem", tipo: "other", valorAlvo: 500000, prazo: null, observacoes: "julho" })
     ).toEqual({ household_id: "h1", year: 2026, title: "Viagem", kind: "other", target_amount: 5000, due_date: null, notes: "julho" });
+  });
+});
+
+describe("mesadas", () => {
+  it("lida do banco: valor em texto vira centavos", () => {
+    expect(mesadaDoBanco({ id: "a1", person_name: "Mellissa", monthly_amount: "500.00", active: true })).toEqual({
+      id: "a1",
+      pessoa: "Mellissa",
+      valorMensal: 50000,
+      ativa: true,
+    });
   });
 });

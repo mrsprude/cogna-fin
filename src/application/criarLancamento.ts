@@ -5,7 +5,11 @@ import type { LancamentoRepository } from "@/domain/repositorios";
 import { dataISO, textoOpcional, tipoLancamento, valorEmReais } from "./campos";
 import { executar, type Resultado, validar } from "./resultado";
 
-export const esquemaCriarLancamento = z.object({
+/** Receita não sai de mesada: se o tipo for receita, a mesada é ignorada. */
+export const semMesadaEmReceita = <T extends { tipo: "expense" | "income"; mesadaId: string | null }>(l: T): T =>
+  l.tipo === "income" ? { ...l, mesadaId: null } : l;
+
+export const camposLancamento = z.object({
   tipo: tipoLancamento,
   valor: valorEmReais("Valor inválido. Use, por exemplo, 12,34.").refine((c) => c > 0, {
     message: "O valor precisa ser maior que zero.",
@@ -16,6 +20,8 @@ export const esquemaCriarLancamento = z.object({
   pagoPor: textoOpcional,
   descricao: textoOpcional,
 });
+
+export const esquemaCriarLancamento = camposLancamento.transform(semMesadaEmReceita);
 
 export type EntradaCriarLancamento = z.input<typeof esquemaCriarLancamento>;
 

@@ -141,7 +141,9 @@ flowchart TD
   m12 --> m13
 ```
 
-## Mesada (planejado)
+## Mesada (tela Mesadas)
+
+A sobra de um mês não passa para o próximo. Pausar a mesada tira ela do campo "Saiu da mesada de".
 
 ```mermaid
 flowchart TD

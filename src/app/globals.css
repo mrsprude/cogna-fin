@@ -183,3 +183,8 @@ h2.secao { margin-top: 8px; }
 .badge.status-dropped { text-decoration: line-through; }
 .form-meta h2 { margin-bottom: 10px; }
 @media (max-width: 760px) { .meta { flex-direction: column; } }
+
+/* ---------- Mesadas ---------- */
+.gastos-mesada { list-style: none; margin: 10px 0 0; padding: 0; font-size: .9rem; }
+.gastos-mesada li { display: grid; grid-template-columns: 6.5em 1fr auto; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.gastos-mesada .num { font-variant-numeric: tabular-nums; }

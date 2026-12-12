@@ -8,6 +8,7 @@ import { ApiResumoRepository } from "@/infrastructure/api/resumoApi";
 import { SupabaseCategoriaRepository } from "@/infrastructure/repositorios/categoriaRepository";
 import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
 import { SupabaseLancamentoRepository } from "@/infrastructure/repositorios/lancamentoRepository";
+import { SupabaseMesadaRepository } from "@/infrastructure/repositorios/mesadaRepository";
 import { createClient } from "@/infrastructure/supabase/client";
 import { CardsPeriodo, tituloDoPeriodo } from "@/presentation/painel/CardsPeriodo";
 import { FiltroPeriodo } from "@/presentation/painel/FiltroPeriodo";
@@ -24,11 +25,12 @@ export default function PainelPage() {
       resumo: new ApiResumoRepository(db),
       categorias: new SupabaseCategoriaRepository(db),
       lancamentos: new SupabaseLancamentoRepository(db),
+      mesadas: new SupabaseMesadaRepository(db),
     };
     return { repos, espacoRepo: new SupabaseEspacoRepository(db) };
   }, []);
   const { espacoId, usuarioId } = useEspaco(espacoRepo);
-  const { pedido, setPedido, resumos, resumo, categorias, lancamentos, erro, lancar, novaCategoria, editar, remover } =
+  const { pedido, setPedido, resumos, resumo, categorias, mesadas, lancamentos, erro, lancar, novaCategoria, editar, remover } =
     usePainel(repos, espacoId);
 
   return (
@@ -38,11 +40,12 @@ export default function PainelPage() {
       {erro && <p className="error">{erro}</p>}
       <CardsPeriodo pedido={pedido} resumos={resumos} onEscolher={(tipo) => setPedido({ ...pedido, tipo })} />
       {resumo && <ResumoPeriodo resumo={resumo} titulo={tituloDoPeriodo(pedido.tipo, pedido)} />}
-      <FormLancamento categorias={categorias} usuarioId={usuarioId} onLancar={lancar} onCriarCategoria={novaCategoria} />
+      <FormLancamento categorias={categorias} mesadas={mesadas} usuarioId={usuarioId} onLancar={lancar} onCriarCategoria={novaCategoria} />
       <ListaLancamentos
         titulo={tituloDoPeriodo(pedido.tipo, pedido)}
         lancamentos={lancamentos}
         categorias={categorias}
+        mesadas={mesadas}
         onEditar={editar}
         onRemover={remover}
       />

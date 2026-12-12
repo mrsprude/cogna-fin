@@ -13,7 +13,8 @@ import { removerLancamento } from "@/application/removerLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria } from "@/domain/categoria";
 import type { Lancamento } from "@/domain/lancamento";
-import type { CategoriaRepository, LancamentoRepository, ResumoRepository } from "@/domain/repositorios";
+import type { Mesada } from "@/domain/mesada";
+import type { CategoriaRepository, LancamentoRepository, MesadaRepository, ResumoRepository } from "@/domain/repositorios";
 import { intervaloDoPeriodo, type PedidoResumo, type Resumo, type TipoPeriodo } from "@/domain/resumo";
 
 export const TIPOS: TipoPeriodo[] = ["month", "semester", "year"];
@@ -23,6 +24,7 @@ const VAZIO: Resumos = { month: null, semester: null, year: null };
 export type RepositoriosPainel = {
   resumo: ResumoRepository;
   categorias: CategoriaRepository;
+  mesadas: MesadaRepository;
   lancamentos: LancamentoRepository;
 };
 
@@ -36,6 +38,7 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
   const [resumos, setResumos] = useState<Resumos>(VAZIO);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [lancamentos, setLancamentos] = useState<Lancamento[] | null>(null);
+  const [mesadas, setMesadas] = useState<Mesada[]>([]);
   const [erro, setErro] = useState<string | null>(null);
 
   const carregarResumo = useCallback(async () => {
@@ -60,6 +63,10 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
       setErro(e instanceof Error ? e.message : "Erro ao carregar os lançamentos");
     }
   }, [repos, pedido]);
+
+  useEffect(() => {
+    repos.mesadas.listar().then(setMesadas).catch(() => setMesadas([]));
+  }, [repos]);
 
   const carregarCategorias = useCallback(async () => {
     try {
@@ -121,5 +128,5 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
     [repos, espacoId, carregarCategorias]
   );
 
-  return { pedido, setPedido, resumos, resumo: resumos[pedido.tipo], categorias, lancamentos, erro, lancar, novaCategoria, editar, remover };
+  return { pedido, setPedido, resumos, resumo: resumos[pedido.tipo], categorias, mesadas, lancamentos, erro, lancar, novaCategoria, editar, remover };
 }

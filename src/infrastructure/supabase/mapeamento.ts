@@ -7,6 +7,7 @@ import type { Divida, ModoRenegociacao, Negociacao, Parcela, StatusDivida } from
 import type { Convite, Membro, Papel, StatusConvite } from "@/domain/espaco";
 import type { Ativo, Movimento, TipoAtivo, TipoMovimento } from "@/domain/investimento";
 import type { EdicaoLancamento, Lancamento, NovoLancamento } from "@/domain/lancamento";
+import type { Mesada } from "@/domain/mesada";
 import type { EdicaoMeta, Meta, NovaMeta, StatusMeta, TipoMeta } from "@/domain/meta";
 
 type Numerico = number | string; // numeric do Postgres pode chegar como número ou texto
@@ -117,6 +118,7 @@ export type LinhaLancamento = {
   amount: Numerico;
   occurred_on: string;
   category_id: string | null;
+  allowance_id: string | null;
   description: string | null;
   paid_by: string | null;
 };
@@ -128,6 +130,7 @@ export function lancamentoDoBanco(l: LinhaLancamento): Lancamento {
     valor: reaisParaCentavos(l.amount),
     data: l.occurred_on,
     categoriaId: l.category_id,
+    mesadaId: l.allowance_id,
     descricao: l.description,
     pagoPor: l.paid_by,
   };
@@ -139,6 +142,7 @@ export function edicaoParaBanco(e: EdicaoLancamento) {
     amount: centavosParaReais(e.valor),
     occurred_on: e.data,
     category_id: e.categoriaId,
+    allowance_id: e.mesadaId,
     description: e.descricao,
   };
 }
@@ -204,4 +208,10 @@ export function edicaoMetaParaBanco(e: EdicaoMeta) {
 
 export function novaMetaParaBanco(espacoId: string, m: NovaMeta) {
   return { household_id: espacoId, year: m.ano, ...edicaoMetaParaBanco(m) };
+}
+
+export type LinhaMesada = { id: string; person_name: string; monthly_amount: Numerico; active: boolean };
+
+export function mesadaDoBanco(l: LinhaMesada): Mesada {
+  return { id: l.id, pessoa: l.person_name, valorMensal: reaisParaCentavos(l.monthly_amount), ativa: l.active };
 }

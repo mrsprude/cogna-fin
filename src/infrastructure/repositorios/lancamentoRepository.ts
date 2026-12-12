@@ -24,7 +24,7 @@ export class SupabaseLancamentoRepository implements LancamentoRepository {
   async listar(inicio: string, fim: string): Promise<Lancamento[]> {
     const { data, error } = await this.db
       .from("transactions")
-      .select("id, type, amount, occurred_on, category_id, description, paid_by")
+      .select("id, type, amount, occurred_on, category_id, allowance_id, description, paid_by")
       .gte("occurred_on", inicio)
       .lte("occurred_on", fim)
       .order("occurred_on", { ascending: false })

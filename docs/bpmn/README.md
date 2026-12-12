@@ -1,0 +1,106 @@
+# Processos (BPMN)
+
+Os arquivos `.bpmn` seguem o padrão BPMN 2.0. Para ver e editar o desenho:
+
+1. Acesse **demo.bpmn.io**, clique em **Open** (ícone de pasta) e escolha o arquivo; ou
+2. No VS Code, instale a extensão **BPMN Editor** e abra o arquivo.
+
+Cada processo tem raias (faixas horizontais) para quem executa cada passo: a pessoa, o app e o Supabase.
+Abaixo, os mesmos fluxos em Mermaid, que o GitHub desenha sozinho.
+
+| Arquivo | Situação |
+|---------|----------|
+| `onboarding-e-convite.bpmn` | existe (o onboarding tem o problema nº 1 em investigação) |
+| `renegociacao-de-divida.bpmn` | existe |
+| `lancamento-e-resumo-mensal.bpmn` | existe |
+| `mesada.bpmn` | **planejado** (tabela existe, tela não) |
+
+## Onboarding e convite
+
+```mermaid
+flowchart TD
+  subgraph convidar["Convidar o marido"]
+    c1([Usuária abre Convidar]) --> c2[Digita o email dele]
+    c2 --> c3[(insert household_invites<br/>status pending)]
+    c3 --> c4{Gravou?}
+    c4 -- não --> c5[Mostra erro]
+    c4 -- sim --> c6[Copia o link /onboarding?token=...<br/>e envia pelo WhatsApp]
+  end
+
+  subgraph entrar["Entrar no app"]
+    e1([Abre o app ou o link]) --> e2{"Logada(o)?<br/>middleware"}
+    e2 -- não --> e3[Cria conta ou entra<br/>email e senha]
+    e3 --> e4{Confirmação de email<br/>ligada?}
+    e4 -- sim --> e5[Abre o link do email<br/>/auth/callback]
+    e4 -- não --> e6
+    e5 --> e6
+    e2 -- sim --> e6[Layout procura household_members]
+    e6 --> e7{É membro?}
+    e7 -- sim --> painel([Painel])
+    e7 -- não --> e8{Tem token<br/>de convite?}
+    e8 -- não --> e9[(rpc create_household)]
+    e8 -- sim --> e10[(rpc accept_invite<br/>token pendente + mesmo email)]
+    e9 --> e11{Criou?}
+    e10 --> e12{Convite válido?}
+    e11 -- sim --> painel
+    e12 -- sim --> painel
+    e11 -- não --> erro[Mostra erro<br/>continua no Onboarding]
+    e12 -- não --> erro
+  end
+
+  c6 -. link pelo WhatsApp .-> e1
+```
+
+## Renegociação de dívida
+
+```mermaid
+flowchart TD
+  r1([Dívida em aberto]) --> r2[Registrar renegociação]
+  r2 --> r3{À vista ou parcelada?}
+  r3 -- à vista --> r4[Valor final + data<br/>1 parcela]
+  r3 -- parcelada --> r5[Valor final + nº de parcelas<br/>+ 1º vencimento]
+  r4 --> r6[(rpc renegotiate_debt)]
+  r5 --> r6
+  r6 --> r7{Válido?<br/>existe, não renegociada,<br/>modo e valor ok}
+  r7 -- não --> r8[Mostra erro]
+  r7 -- sim --> r9[Cria negociação e parcelas<br/>última absorve o centavo]
+  r9 --> r10[Dívida = renegotiated]
+  r10 --> r11[Parcelas entram nas despesas<br/>do mês de vencimento]
+  r11 --> r12[Marcar parcela como paga]
+  r12 --> r13{Restam parcelas<br/>abertas?}
+  r13 -- sim --> r14([Aguarda próximas])
+  r13 -- não --> r15([Dívida = paid])
+```
+
+## Lançamento e resumo mensal
+
+```mermaid
+flowchart TD
+  l1([Quer lançar receita/despesa]) --> l2{Categoria existe?}
+  l2 -- não --> l3[(Cria categoria)]
+  l3 --> l4
+  l2 -- sim --> l4[Preenche tipo, valor, data,<br/>categoria, descrição]
+  l4 --> l5[(insert transactions<br/>RLS confere membro)]
+  l5 --> l6{Gravou?}
+  l6 -- não --> l7[Mostra erro]
+  l6 -- sim --> l8[GET /api/summary<br/>com o token]
+  l8 --> l9[Python lê monthly_cashflow<br/>e categories]
+  l9 --> l10[Soma receitas, despesas, parcelas<br/>por mês e por categoria<br/>teto x nº de meses]
+  l10 --> l11([Painel mostra o resumo])
+```
+
+## Mesada (planejado)
+
+```mermaid
+flowchart TD
+  m1([Define as mesadas]) --> m2[(allowances:<br/>valor mensal por pessoa)]
+  m2 --> m3[Lança gasto marcando<br/>de quem é a mesada]
+  m3 --> m4[(transactions com allowance_id)]
+  m4 --> m5[Saldo = mesada − gastos do mês]
+  m5 --> m6{Negativo?}
+  m6 -- não --> m7([Mostra saldo restante])
+  m6 -- sim --> m8([Alerta: mesada estourada])
+```
+
+Regra: o **gasto** feito com a mesada entra nas despesas do mês; a **mesada em si** não entra,
+para o dinheiro não ser contado duas vezes.

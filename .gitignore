@@ -6,3 +6,6 @@ node_modules
 __pycache__
 *.pyc
 next-env.d.ts
+
+# Arquivo extra que o Windows cria ao copiar arquivos
+*:Zone.Identifier

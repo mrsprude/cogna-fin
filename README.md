@@ -17,6 +17,7 @@ Faltam as telas de **metas do ano**, **mesadas** e **investimentos**. As tabelas
 2. No **SQL Editor**, rode, nesta ordem:
    - `supabase/migrations/001_schema.sql`
    - `supabase/migrations/002_renegociar_divida.sql`
+   - `supabase/migrations/003_permissoes.sql`
 3. Em **Project Settings > API**, copie a URL e a chave `anon`.
 4. Em **Authentication > URL Configuration**, coloque a URL do app (a da Vercel, e `http://localhost:3000` para testes) em *Site URL* e em *Redirect URLs*.
 5. Opcional: para testar sem confirmar email, desligue **Confirm email** em Authentication > Providers > Email.

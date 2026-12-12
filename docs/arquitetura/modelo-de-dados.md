@@ -1,8 +1,12 @@
 # Modelo de dados (ER)
 
-Fonte: `supabase/migrations/001_schema.sql` e `002_renegociar_divida.sql`.
+Fonte: `supabase/migrations/001_schema.sql`, `002_renegociar_divida.sql` e `003_permissoes.sql`.
 Valores em dinheiro: `numeric(12,2)` (reais com centavos). Toda tabela tem RLS: só membros do
 espaço (`is_member(household_id)`) leem e escrevem.
+
+Permissões (`003`): o papel `authenticated` (usuário logado) tem GRANT de leitura e escrita em
+todas as tabelas e de execução nas funções; o papel `anon` (sem login) não tem nada.
+Duas camadas de proteção: o GRANT diz se o usuário pode usar a tabela; a RLS diz quais linhas.
 
 ```mermaid
 erDiagram

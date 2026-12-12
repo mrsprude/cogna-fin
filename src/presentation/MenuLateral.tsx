@@ -11,6 +11,8 @@ const ITENS = [
   { href: "/categorias", rotulo: "Categorias" },
   { href: "/investimentos", rotulo: "Investimentos" },
   { href: "/metas", rotulo: "Metas" },
+  { href: "/mesadas", rotulo: "Mesadas" },
+  { href: "/mesadas", rotulo: "Mesadas" },
   { href: "/convite", rotulo: "Convidar" },
 ];
 

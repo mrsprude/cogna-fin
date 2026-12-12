@@ -65,5 +65,6 @@ flowchart TB
   lançamento, espaço), as regras puras e as interfaces de repositório; `src/presentation/format.ts`.
   `src/infrastructure/` tem os clientes Supabase, a conversão banco ↔ domínio e os 4 repositórios.
   `src/application/` tem 9 casos de uso (um por arquivo), cada um com seu esquema Zod e um
-  `Resultado` (ok ou mensagem de erro). As telas passam a usá-los na fase B5. A refatoração segue a etapa 3 do `docs/plano.md`,
+  `Resultado` (ok ou mensagem de erro). Fase B5: a tela de Dívidas já usa as camadas
+  (`src/presentation/dividas/`); Painel, Convite e Onboarding ainda acessam o Supabase direto. A refatoração segue a etapa 3 do `docs/plano.md`,
   aos poucos e sem mudar o comportamento do app.

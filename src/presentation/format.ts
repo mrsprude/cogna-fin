@@ -16,3 +16,10 @@ export const hojeISO = () => {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
+
+/** Centavos (domínio) para "R$ 1.234,56". */
+export const brlCentavos = (centavos: number) => brl(centavos / 100);
+
+/** Centavos para o texto de um campo de formulário ("1.234,56"). */
+export const centavosParaTexto = (centavos: number) =>
+  (centavos / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

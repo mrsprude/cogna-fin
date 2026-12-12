@@ -10,7 +10,7 @@ Abaixo, os mesmos fluxos em Mermaid, que o GitHub desenha sozinho.
 
 | Arquivo | Situação |
 |---------|----------|
-| `onboarding-e-convite.bpmn` | existe (criar espaço validado; convite a testar na etapa 6) |
+| `onboarding-e-convite.bpmn` | existe (validado, inclusive o convite com email errado) |
 | `renegociacao-de-divida.bpmn` | existe |
 | `lancamento-e-resumo-mensal.bpmn` | existe |
 | `mesada.bpmn` | **planejado** (tabela existe, tela não) |

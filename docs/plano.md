@@ -10,7 +10,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 3 | Refatoração para Clean Architecture | ✅ | Plano aprovado (fases A1–A3 Python, B1–B5 TypeScript). ✅ A1: cálculo do resumo em `backend/domain/resumo.py`. ✅ A2: repositório Supabase + caso de uso `gerar_resumo`; 17 testes. ✅ A3: handler fino, `backend/` validado num deploy Preview. ✅ B1: `src/domain/dinheiro.ts` (centavos) + Vitest, `format.ts` em `src/presentation/`. ✅ B2: entidades, regras de dívida (parcelas, saldo) e interfaces de repositório em `src/domain/`; 38 testes TS. ✅ B3: clientes em `src/infrastructure/supabase/`, conversão banco ↔ domínio e 4 repositórios; 42 testes TS. ✅ B4: 9 casos de uso em `src/application/` com Zod; 57 testes TS. ✅ B5: todas as telas (Dívidas, Painel, Convite, Onboarding e layout) usam as camadas; 61 testes TS + 17 Python |
 | 4 | Teto mensal por categoria (tela) | ✅ | Tela `/categorias` + caso de uso `definirTetoCategoria` (66 testes TS). Validado em 2026-12-11 |
 | 5 | Painel de investimentos, versão manual | ✅ | Escopo confirmado: ativos, aportes, resgates, saldos, rendimento estimado; sem cotação automática, gráfico nem metas. Aportes não entram nas despesas. Tela `/investimentos` (80 testes TS). Validado em 2026-12-11 |
-| 6 | Teste do convite com o segundo usuário | 🔄 | Roteiro: convite → janela anônima → conta com o mesmo email → entrar no espaço; e o teste do email errado |
+| 6 | Teste do convite com o segundo usuário | ✅ | Validado em 2026-12-11: segundo usuário entrou pelo link com o mesmo email e vê os mesmos dados; email diferente recebe "Convite inválido" |
 | 7 | Deploy na Vercel | 🔄 | GitHub conectado; build Preview passando (2026-12-11). Faltam as variáveis de ambiente, as URLs no Supabase e o merge no `main` |
 
 ## Telas
@@ -18,7 +18,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | Tela | Rota | Situação |
 |------|------|----------|
 | Login / criar conta | `/login` | existe |
-| Onboarding (criar espaço ou aceitar convite) | `/onboarding` | existe (criar espaço validado; aceitar convite ainda não testado) |
+| Onboarding (criar espaço ou aceitar convite) | `/onboarding` | existe (criar espaço e aceitar convite validados) |
 | Painel (resumo, lançamentos, categorias) | `/painel` | existe |
 | Dívidas e renegociação | `/dividas` | existe |
 | Convidar | `/convite` | existe |

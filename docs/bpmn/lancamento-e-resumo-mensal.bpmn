@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Lanc" targetNamespace="https://github.com/mrsprude/cogna-fin">
+  <bpmn:collaboration id="Collab_Lanc">
+    <bpmn:participant id="Pool_Lanc" name="Lançamento e resumo mensal" processRef="Proc_Pool_Lanc" />
+    <bpmn:participant id="Pool_Teto" name="Definir teto mensal (tela Categorias)" processRef="Proc_Pool_Teto" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_Pool_Lanc" isExecutable="false">
+    <bpmn:laneSet id="LS_Pool_Lanc">
+      <bpmn:lane id="L_U" name="Usuária">
+        <bpmn:flowNodeRef>l_ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l_gw0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l11</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l_fim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_A" name="App (Next.js)">
+        <bpmn:flowNodeRef>l4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l_err</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l_fim_err</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l10</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_P" name="Função Python (api/summary.py)">
+        <bpmn:flowNodeRef>l7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l9</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_S" name="Supabase">
+        <bpmn:flowNodeRef>l2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l_gw1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l8</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="l_ini" name="Quer registrar uma receita ou despesa" />
+    <bpmn:exclusiveGateway id="l_gw0" name="A categoria já existe?" />
+    <bpmn:userTask id="l1" name="Cria a categoria no Painel" />
+    <bpmn:serviceTask id="l2" name="Grava em categories" />
+    <bpmn:userTask id="l3" name="Preenche tipo, valor, data, categoria e descrição" />
+    <bpmn:task id="l4" name="Envia o lançamento" />
+    <bpmn:serviceTask id="l5" name="RLS confere se é membro e grava em transactions" />
+    <bpmn:exclusiveGateway id="l_gw1" name="Gravou?" />
+    <bpmn:task id="l_err" name="Mostra a mensagem de erro" />
+    <bpmn:endEvent id="l_fim_err" name="Lançamento não salvo" />
+    <bpmn:task id="l6" name="Pede GET /api/summary (mês, semestre ou ano) com o token" />
+    <bpmn:serviceTask id="l7" name="Calcula o período pedido" />
+    <bpmn:serviceTask id="l8" name="Devolve monthly_cashflow e categories (só do espaço, pela RLS)" />
+    <bpmn:serviceTask id="l9" name="Soma receitas, despesas e parcelas; agrupa por mês e categoria; teto x nº de meses" />
+    <bpmn:task id="l10" name="Mostra cards, mês a mês e gastos por categoria com teto" />
+    <bpmn:userTask id="l11" name="Confere o resumo" />
+    <bpmn:endEvent id="l_fim" name="Resumo atualizado" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_0" sourceRef="l_ini" targetRef="l_gw0" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_1" name="sim" sourceRef="l_gw0" targetRef="l3" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_2" name="não" sourceRef="l_gw0" targetRef="l1" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_3" sourceRef="l1" targetRef="l2" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_4" sourceRef="l2" targetRef="l3" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_5" sourceRef="l3" targetRef="l4" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_6" sourceRef="l4" targetRef="l5" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_7" sourceRef="l5" targetRef="l_gw1" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_8" name="não" sourceRef="l_gw1" targetRef="l_err" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_9" name="sim" sourceRef="l_gw1" targetRef="l6" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_10" sourceRef="l_err" targetRef="l_fim_err" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_11" sourceRef="l6" targetRef="l7" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_12" sourceRef="l7" targetRef="l8" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_13" sourceRef="l8" targetRef="l9" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_14" sourceRef="l9" targetRef="l10" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_15" sourceRef="l10" targetRef="l11" />
+    <bpmn:sequenceFlow id="F_Pool_Lanc_16" sourceRef="l11" targetRef="l_fim" />
+  </bpmn:process>
+  <bpmn:process id="Proc_Pool_Teto" isExecutable="false">
+    <bpmn:laneSet id="LS_Pool_Teto">
+      <bpmn:lane id="T_U" name="Usuária">
+        <bpmn:flowNodeRef>t_ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="T_A" name="App (Next.js)">
+        <bpmn:flowNodeRef>t_gw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_err</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_fim_err</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_fim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="T_S" name="Supabase">
+        <bpmn:flowNodeRef>t2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="t_ini" name="Quer limitar os gastos de uma categoria" />
+    <bpmn:userTask id="t1" name="Abre Categorias e digita o teto (vazio = sem teto)" />
+    <bpmn:exclusiveGateway id="t_gw" name="Valor válido e categoria de despesa?" />
+    <bpmn:task id="t_err" name="Mostra a mensagem de erro" />
+    <bpmn:endEvent id="t_fim_err" name="Teto não salvo" />
+    <bpmn:serviceTask id="t2" name="Atualiza categories.monthly_budget" />
+    <bpmn:task id="t3" name="Mostra 'Teto salvo'; o Painel compara gasto x teto" />
+    <bpmn:endEvent id="t_fim" name="Teto definido" />
+    <bpmn:sequenceFlow id="F_Pool_Teto_0" sourceRef="t_ini" targetRef="t1" />
+    <bpmn:sequenceFlow id="F_Pool_Teto_1" sourceRef="t1" targetRef="t_gw" />
+    <bpmn:sequenceFlow id="F_Pool_Teto_2" name="não" sourceRef="t_gw" targetRef="t_err" />
+    <bpmn:sequenceFlow id="F_Pool_Teto_3" name="sim" sourceRef="t_gw" targetRef="t2" />
+    <bpmn:sequenceFlow id="F_Pool_Teto_4" sourceRef="t_err" targetRef="t_fim_err" />
+    <bpmn:sequenceFlow id="F_Pool_Teto_5" sourceRef="t2" targetRef="t3" />
+    <bpmn:sequenceFlow id="F_Pool_Teto_6" sourceRef="t3" targetRef="t_fim" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_Lanc">
+    <bpmndi:BPMNPlane id="Plane_Lanc" bpmnElement="Collab_Lanc">
+      <bpmndi:BPMNShape id="Pool_Lanc_di" bpmnElement="Pool_Lanc" isHorizontal="true"><dc:Bounds x="40" y="40" width="2740" height="780" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_U_di" bpmnElement="L_U" isHorizontal="true"><dc:Bounds x="70" y="40" width="2710" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_A_di" bpmnElement="L_A" isHorizontal="true"><dc:Bounds x="70" y="300" width="2710" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_P_di" bpmnElement="L_P" isHorizontal="true"><dc:Bounds x="70" y="560" width="2710" height="130" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_S_di" bpmnElement="L_S" isHorizontal="true"><dc:Bounds x="70" y="690" width="2710" height="130" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l_ini_di" bpmnElement="l_ini"><dc:Bounds x="147" y="87" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="115" y="127" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l_gw0_di" bpmnElement="l_gw0" isMarkerVisible="true"><dc:Bounds x="310" y="80" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="285" y="134" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l1_di" bpmnElement="l1"><dc:Bounds x="440" y="195" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l2_di" bpmnElement="l2"><dc:Bounds x="610" y="715" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l3_di" bpmnElement="l3"><dc:Bounds x="780" y="65" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l4_di" bpmnElement="l4"><dc:Bounds x="950" y="325" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l5_di" bpmnElement="l5"><dc:Bounds x="1120" y="715" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l_gw1_di" bpmnElement="l_gw1" isMarkerVisible="true"><dc:Bounds x="1330" y="730" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1305" y="784" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l_err_di" bpmnElement="l_err"><dc:Bounds x="1460" y="455" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l_fim_err_di" bpmnElement="l_fim_err"><dc:Bounds x="1677" y="477" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1645" y="517" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l6_di" bpmnElement="l6"><dc:Bounds x="1460" y="325" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l7_di" bpmnElement="l7"><dc:Bounds x="1630" y="585" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l8_di" bpmnElement="l8"><dc:Bounds x="1800" y="715" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l9_di" bpmnElement="l9"><dc:Bounds x="1970" y="585" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l10_di" bpmnElement="l10"><dc:Bounds x="2140" y="325" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l11_di" bpmnElement="l11"><dc:Bounds x="2310" y="65" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l_fim_di" bpmnElement="l_fim"><dc:Bounds x="2527" y="87" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2495" y="127" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_0_di" bpmnElement="F_Pool_Lanc_0"><di:waypoint x="183" y="105" /><di:waypoint x="310" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_1_di" bpmnElement="F_Pool_Lanc_1"><di:waypoint x="360" y="105" /><di:waypoint x="780" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_2_di" bpmnElement="F_Pool_Lanc_2"><di:waypoint x="335" y="130" /><di:waypoint x="335" y="235" /><di:waypoint x="440" y="235" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_3_di" bpmnElement="F_Pool_Lanc_3"><di:waypoint x="570" y="235" /><di:waypoint x="590" y="235" /><di:waypoint x="590" y="755" /><di:waypoint x="610" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_4_di" bpmnElement="F_Pool_Lanc_4"><di:waypoint x="740" y="755" /><di:waypoint x="760" y="755" /><di:waypoint x="760" y="105" /><di:waypoint x="780" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_5_di" bpmnElement="F_Pool_Lanc_5"><di:waypoint x="910" y="105" /><di:waypoint x="930" y="105" /><di:waypoint x="930" y="365" /><di:waypoint x="950" y="365" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_6_di" bpmnElement="F_Pool_Lanc_6"><di:waypoint x="1080" y="365" /><di:waypoint x="1100" y="365" /><di:waypoint x="1100" y="755" /><di:waypoint x="1120" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_7_di" bpmnElement="F_Pool_Lanc_7"><di:waypoint x="1250" y="755" /><di:waypoint x="1330" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_8_di" bpmnElement="F_Pool_Lanc_8"><di:waypoint x="1355" y="730" /><di:waypoint x="1355" y="495" /><di:waypoint x="1460" y="495" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_9_di" bpmnElement="F_Pool_Lanc_9"><di:waypoint x="1355" y="730" /><di:waypoint x="1355" y="365" /><di:waypoint x="1460" y="365" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_10_di" bpmnElement="F_Pool_Lanc_10"><di:waypoint x="1590" y="495" /><di:waypoint x="1677" y="495" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_11_di" bpmnElement="F_Pool_Lanc_11"><di:waypoint x="1590" y="365" /><di:waypoint x="1610" y="365" /><di:waypoint x="1610" y="625" /><di:waypoint x="1630" y="625" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_12_di" bpmnElement="F_Pool_Lanc_12"><di:waypoint x="1760" y="625" /><di:waypoint x="1780" y="625" /><di:waypoint x="1780" y="755" /><di:waypoint x="1800" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_13_di" bpmnElement="F_Pool_Lanc_13"><di:waypoint x="1930" y="755" /><di:waypoint x="1950" y="755" /><di:waypoint x="1950" y="625" /><di:waypoint x="1970" y="625" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_14_di" bpmnElement="F_Pool_Lanc_14"><di:waypoint x="2100" y="625" /><di:waypoint x="2120" y="625" /><di:waypoint x="2120" y="365" /><di:waypoint x="2140" y="365" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_15_di" bpmnElement="F_Pool_Lanc_15"><di:waypoint x="2270" y="365" /><di:waypoint x="2290" y="365" /><di:waypoint x="2290" y="105" /><di:waypoint x="2310" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Lanc_16_di" bpmnElement="F_Pool_Lanc_16"><di:waypoint x="2440" y="105" /><di:waypoint x="2527" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Pool_Teto_di" bpmnElement="Pool_Teto" isHorizontal="true"><dc:Bounds x="40" y="880" width="1210" height="520" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_U_di" bpmnElement="T_U" isHorizontal="true"><dc:Bounds x="70" y="880" width="1180" height="130" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_A_di" bpmnElement="T_A" isHorizontal="true"><dc:Bounds x="70" y="1010" width="1180" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_S_di" bpmnElement="T_S" isHorizontal="true"><dc:Bounds x="70" y="1270" width="1180" height="130" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_ini_di" bpmnElement="t_ini"><dc:Bounds x="147" y="927" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="115" y="967" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t1_di" bpmnElement="t1"><dc:Bounds x="270" y="905" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_gw_di" bpmnElement="t_gw" isMarkerVisible="true"><dc:Bounds x="480" y="1050" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="455" y="1104" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_err_di" bpmnElement="t_err"><dc:Bounds x="610" y="1165" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_fim_err_di" bpmnElement="t_fim_err"><dc:Bounds x="827" y="1187" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="795" y="1227" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t2_di" bpmnElement="t2"><dc:Bounds x="610" y="1295" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t3_di" bpmnElement="t3"><dc:Bounds x="780" y="1035" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_fim_di" bpmnElement="t_fim"><dc:Bounds x="997" y="1057" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="965" y="1097" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Pool_Teto_0_di" bpmnElement="F_Pool_Teto_0"><di:waypoint x="183" y="945" /><di:waypoint x="270" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Teto_1_di" bpmnElement="F_Pool_Teto_1"><di:waypoint x="400" y="945" /><di:waypoint x="440" y="945" /><di:waypoint x="440" y="1075" /><di:waypoint x="480" y="1075" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Teto_2_di" bpmnElement="F_Pool_Teto_2"><di:waypoint x="505" y="1100" /><di:waypoint x="505" y="1205" /><di:waypoint x="610" y="1205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Teto_3_di" bpmnElement="F_Pool_Teto_3"><di:waypoint x="505" y="1100" /><di:waypoint x="505" y="1335" /><di:waypoint x="610" y="1335" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Teto_4_di" bpmnElement="F_Pool_Teto_4"><di:waypoint x="740" y="1205" /><di:waypoint x="827" y="1205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Teto_5_di" bpmnElement="F_Pool_Teto_5"><di:waypoint x="740" y="1335" /><di:waypoint x="760" y="1335" /><di:waypoint x="760" y="1075" /><di:waypoint x="780" y="1075" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Teto_6_di" bpmnElement="F_Pool_Teto_6"><di:waypoint x="910" y="1075" /><di:waypoint x="997" y="1075" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

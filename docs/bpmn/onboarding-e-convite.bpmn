@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Onboarding" targetNamespace="https://github.com/mrsprude/cogna-fin">
+  <bpmn:collaboration id="Collab_Onboarding">
+    <bpmn:participant id="Pool_Convidar" name="Convidar o marido" processRef="Proc_Pool_Convidar" />
+    <bpmn:participant id="Pool_Entrar" name="Entrar no app (login e onboarding)" processRef="Proc_Pool_Entrar" />
+    <bpmn:messageFlow id="Msg_0" name="link do convite" sourceRef="a5" targetRef="b_ini" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_Pool_Convidar" isExecutable="false">
+    <bpmn:laneSet id="LS_Pool_Convidar">
+      <bpmn:lane id="A_U" name="Usuária (dona do espaço)">
+        <bpmn:flowNodeRef>a_ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_fim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="A_A" name="App (Next.js)">
+        <bpmn:flowNodeRef>a2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_gw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_err</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>a_fim_err</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="A_S" name="Supabase">
+        <bpmn:flowNodeRef>a3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="a_ini" name="Quer convidar o marido" />
+    <bpmn:userTask id="a1" name="Abre Convidar e digita o email dele" />
+    <bpmn:task id="a2" name="Envia o convite ao banco" />
+    <bpmn:serviceTask id="a3" name="Grava em household_invites (status pending, token novo)" />
+    <bpmn:exclusiveGateway id="a_gw" name="Gravou?" />
+    <bpmn:task id="a4" name="Mostra o convite com 'Copiar link'" />
+    <bpmn:task id="a_err" name="Mostra a mensagem de erro" />
+    <bpmn:endEvent id="a_fim_err" name="Convite não criado" />
+    <bpmn:userTask id="a5" name="Copia o link /onboarding?token=... e envia pelo WhatsApp" />
+    <bpmn:endEvent id="a_fim" name="Convite enviado" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_0" sourceRef="a_ini" targetRef="a1" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_1" sourceRef="a1" targetRef="a2" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_2" sourceRef="a2" targetRef="a3" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_3" sourceRef="a3" targetRef="a_gw" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_4" name="sim" sourceRef="a_gw" targetRef="a4" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_5" name="não" sourceRef="a_gw" targetRef="a_err" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_6" sourceRef="a_err" targetRef="a_fim_err" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_7" sourceRef="a4" targetRef="a5" />
+    <bpmn:sequenceFlow id="F_Pool_Convidar_8" sourceRef="a5" targetRef="a_fim" />
+  </bpmn:process>
+  <bpmn:process id="Proc_Pool_Entrar" isExecutable="false">
+    <bpmn:laneSet id="LS_Pool_Entrar">
+      <bpmn:lane id="B_U" name="Pessoa usuária (ela ou o marido)">
+        <bpmn:flowNodeRef>b_ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_gw4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b9</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="B_A" name="App (Next.js)">
+        <bpmn:flowNodeRef>b1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_gw1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_gw3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b12</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_fim_err</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_painel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_fim</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="B_S" name="Supabase">
+        <bpmn:flowNodeRef>b3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_gw2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b10</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b11</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_gw6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>b_gw5</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="b_ini" name="Abre o app ou o link do convite" />
+    <bpmn:task id="b1" name="Middleware confere se há sessão" />
+    <bpmn:exclusiveGateway id="b_gw1" name="Está logada(o)?" />
+    <bpmn:userTask id="b2" name="Cria conta ou entra (email e senha)" />
+    <bpmn:serviceTask id="b3" name="Auth cria a sessão ou envia email de confirmação" />
+    <bpmn:exclusiveGateway id="b_gw2" name="Confirmação de email ligada?" />
+    <bpmn:userTask id="b4" name="Abre o link de confirmação do email" />
+    <bpmn:task id="b5" name="/auth/callback troca o código pela sessão" />
+    <bpmn:task id="b6" name="Layout procura o vínculo em household_members" />
+    <bpmn:exclusiveGateway id="b_gw3" name="É membro de um espaço?" />
+    <bpmn:task id="b7" name="Mostra o Onboarding" />
+    <bpmn:exclusiveGateway id="b_gw4" name="Tem token de convite?" />
+    <bpmn:userTask id="b8" name="Informa seu nome e o nome do espaço" />
+    <bpmn:userTask id="b9" name="Informa seu nome (token já veio no link)" />
+    <bpmn:serviceTask id="b10" name="rpc create_household(): cria o espaço e insere como owner" />
+    <bpmn:serviceTask id="b11" name="rpc accept_invite(): confere token pendente e mesmo email" />
+    <bpmn:exclusiveGateway id="b_gw6" name="Criou?" />
+    <bpmn:exclusiveGateway id="b_gw5" name="Convite válido?" />
+    <bpmn:task id="b12" name="Mostra o erro (ex.: 'Convite inválido')" />
+    <bpmn:endEvent id="b_fim_err" name="Continua no Onboarding" />
+    <bpmn:task id="b_painel" name="Mostra o Painel" />
+    <bpmn:endEvent id="b_fim" name="Chegou ao Painel" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_0" sourceRef="b_ini" targetRef="b1" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_1" sourceRef="b1" targetRef="b_gw1" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_2" name="não" sourceRef="b_gw1" targetRef="b2" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_3" name="sim" sourceRef="b_gw1" targetRef="b6" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_4" sourceRef="b2" targetRef="b3" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_5" sourceRef="b3" targetRef="b_gw2" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_6" name="sim" sourceRef="b_gw2" targetRef="b4" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_7" name="não" sourceRef="b_gw2" targetRef="b6" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_8" sourceRef="b4" targetRef="b5" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_9" sourceRef="b5" targetRef="b6" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_10" sourceRef="b6" targetRef="b_gw3" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_11" name="sim" sourceRef="b_gw3" targetRef="b_painel" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_12" name="não" sourceRef="b_gw3" targetRef="b7" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_13" sourceRef="b7" targetRef="b_gw4" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_14" name="não" sourceRef="b_gw4" targetRef="b8" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_15" name="sim" sourceRef="b_gw4" targetRef="b9" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_16" sourceRef="b8" targetRef="b10" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_17" sourceRef="b9" targetRef="b11" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_18" sourceRef="b10" targetRef="b_gw6" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_19" sourceRef="b11" targetRef="b_gw5" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_20" name="sim" sourceRef="b_gw6" targetRef="b_painel" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_21" name="não" sourceRef="b_gw6" targetRef="b12" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_22" name="sim" sourceRef="b_gw5" targetRef="b_painel" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_23" name="não (token inválido ou outro email)" sourceRef="b_gw5" targetRef="b12" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_24" sourceRef="b12" targetRef="b_fim_err" />
+    <bpmn:sequenceFlow id="F_Pool_Entrar_25" sourceRef="b_painel" targetRef="b_fim" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_Onboarding">
+    <bpmndi:BPMNPlane id="Plane_Onboarding" bpmnElement="Collab_Onboarding">
+      <bpmndi:BPMNShape id="Pool_Convidar_di" bpmnElement="Pool_Convidar" isHorizontal="true"><dc:Bounds x="40" y="40" width="1550" height="520" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_U_di" bpmnElement="A_U" isHorizontal="true"><dc:Bounds x="70" y="40" width="1520" height="130" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_A_di" bpmnElement="A_A" isHorizontal="true"><dc:Bounds x="70" y="170" width="1520" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_S_di" bpmnElement="A_S" isHorizontal="true"><dc:Bounds x="70" y="430" width="1520" height="130" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_ini_di" bpmnElement="a_ini"><dc:Bounds x="147" y="87" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="115" y="127" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a1_di" bpmnElement="a1"><dc:Bounds x="270" y="65" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a2_di" bpmnElement="a2"><dc:Bounds x="440" y="195" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a3_di" bpmnElement="a3"><dc:Bounds x="610" y="455" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_gw_di" bpmnElement="a_gw" isMarkerVisible="true"><dc:Bounds x="820" y="210" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="795" y="264" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a4_di" bpmnElement="a4"><dc:Bounds x="950" y="195" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_err_di" bpmnElement="a_err"><dc:Bounds x="950" y="325" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_fim_err_di" bpmnElement="a_fim_err"><dc:Bounds x="1167" y="347" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1135" y="387" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a5_di" bpmnElement="a5"><dc:Bounds x="1120" y="65" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="a_fim_di" bpmnElement="a_fim"><dc:Bounds x="1337" y="87" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1305" y="127" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_0_di" bpmnElement="F_Pool_Convidar_0"><di:waypoint x="183" y="105" /><di:waypoint x="270" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_1_di" bpmnElement="F_Pool_Convidar_1"><di:waypoint x="400" y="105" /><di:waypoint x="420" y="105" /><di:waypoint x="420" y="235" /><di:waypoint x="440" y="235" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_2_di" bpmnElement="F_Pool_Convidar_2"><di:waypoint x="570" y="235" /><di:waypoint x="590" y="235" /><di:waypoint x="590" y="495" /><di:waypoint x="610" y="495" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_3_di" bpmnElement="F_Pool_Convidar_3"><di:waypoint x="740" y="495" /><di:waypoint x="780" y="495" /><di:waypoint x="780" y="235" /><di:waypoint x="820" y="235" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_4_di" bpmnElement="F_Pool_Convidar_4"><di:waypoint x="870" y="235" /><di:waypoint x="950" y="235" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_5_di" bpmnElement="F_Pool_Convidar_5"><di:waypoint x="845" y="260" /><di:waypoint x="845" y="365" /><di:waypoint x="950" y="365" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_6_di" bpmnElement="F_Pool_Convidar_6"><di:waypoint x="1080" y="365" /><di:waypoint x="1167" y="365" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_7_di" bpmnElement="F_Pool_Convidar_7"><di:waypoint x="1080" y="235" /><di:waypoint x="1100" y="235" /><di:waypoint x="1100" y="105" /><di:waypoint x="1120" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Convidar_8_di" bpmnElement="F_Pool_Convidar_8"><di:waypoint x="1250" y="105" /><di:waypoint x="1337" y="105" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Pool_Entrar_di" bpmnElement="Pool_Entrar" isHorizontal="true"><dc:Bounds x="40" y="620" width="3420" height="780" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_U_di" bpmnElement="B_U" isHorizontal="true"><dc:Bounds x="70" y="620" width="3390" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_A_di" bpmnElement="B_A" isHorizontal="true"><dc:Bounds x="70" y="880" width="3390" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_S_di" bpmnElement="B_S" isHorizontal="true"><dc:Bounds x="70" y="1140" width="3390" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_ini_di" bpmnElement="b_ini"><dc:Bounds x="147" y="667" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="115" y="707" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b1_di" bpmnElement="b1"><dc:Bounds x="270" y="905" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_gw1_di" bpmnElement="b_gw1" isMarkerVisible="true"><dc:Bounds x="480" y="920" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="455" y="974" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b2_di" bpmnElement="b2"><dc:Bounds x="610" y="645" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b3_di" bpmnElement="b3"><dc:Bounds x="780" y="1165" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_gw2_di" bpmnElement="b_gw2" isMarkerVisible="true"><dc:Bounds x="990" y="1180" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="965" y="1234" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b4_di" bpmnElement="b4"><dc:Bounds x="1120" y="645" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b5_di" bpmnElement="b5"><dc:Bounds x="1290" y="1035" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b6_di" bpmnElement="b6"><dc:Bounds x="1460" y="905" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_gw3_di" bpmnElement="b_gw3" isMarkerVisible="true"><dc:Bounds x="1670" y="920" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1645" y="974" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b7_di" bpmnElement="b7"><dc:Bounds x="1800" y="1035" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_gw4_di" bpmnElement="b_gw4" isMarkerVisible="true"><dc:Bounds x="2010" y="660" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1985" y="714" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b8_di" bpmnElement="b8"><dc:Bounds x="2140" y="645" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b9_di" bpmnElement="b9"><dc:Bounds x="2140" y="775" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b10_di" bpmnElement="b10"><dc:Bounds x="2310" y="1165" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b11_di" bpmnElement="b11"><dc:Bounds x="2310" y="1295" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_gw6_di" bpmnElement="b_gw6" isMarkerVisible="true"><dc:Bounds x="2520" y="1180" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2495" y="1234" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_gw5_di" bpmnElement="b_gw5" isMarkerVisible="true"><dc:Bounds x="2690" y="1310" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2665" y="1364" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b12_di" bpmnElement="b12"><dc:Bounds x="2820" y="1035" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_fim_err_di" bpmnElement="b_fim_err"><dc:Bounds x="3037" y="1057" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="3005" y="1097" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_painel_di" bpmnElement="b_painel"><dc:Bounds x="2990" y="905" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="b_fim_di" bpmnElement="b_fim"><dc:Bounds x="3207" y="927" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="3175" y="967" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_0_di" bpmnElement="F_Pool_Entrar_0"><di:waypoint x="183" y="685" /><di:waypoint x="226" y="685" /><di:waypoint x="226" y="945" /><di:waypoint x="270" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_1_di" bpmnElement="F_Pool_Entrar_1"><di:waypoint x="400" y="945" /><di:waypoint x="480" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_2_di" bpmnElement="F_Pool_Entrar_2"><di:waypoint x="505" y="920" /><di:waypoint x="505" y="685" /><di:waypoint x="610" y="685" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_3_di" bpmnElement="F_Pool_Entrar_3"><di:waypoint x="530" y="945" /><di:waypoint x="1460" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_4_di" bpmnElement="F_Pool_Entrar_4"><di:waypoint x="740" y="685" /><di:waypoint x="760" y="685" /><di:waypoint x="760" y="1205" /><di:waypoint x="780" y="1205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_5_di" bpmnElement="F_Pool_Entrar_5"><di:waypoint x="910" y="1205" /><di:waypoint x="990" y="1205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_6_di" bpmnElement="F_Pool_Entrar_6"><di:waypoint x="1015" y="1180" /><di:waypoint x="1015" y="685" /><di:waypoint x="1120" y="685" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_7_di" bpmnElement="F_Pool_Entrar_7"><di:waypoint x="1015" y="1180" /><di:waypoint x="1015" y="945" /><di:waypoint x="1460" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_8_di" bpmnElement="F_Pool_Entrar_8"><di:waypoint x="1250" y="685" /><di:waypoint x="1270" y="685" /><di:waypoint x="1270" y="1075" /><di:waypoint x="1290" y="1075" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_9_di" bpmnElement="F_Pool_Entrar_9"><di:waypoint x="1420" y="1075" /><di:waypoint x="1440" y="1075" /><di:waypoint x="1440" y="945" /><di:waypoint x="1460" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_10_di" bpmnElement="F_Pool_Entrar_10"><di:waypoint x="1590" y="945" /><di:waypoint x="1670" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_11_di" bpmnElement="F_Pool_Entrar_11"><di:waypoint x="1720" y="945" /><di:waypoint x="2990" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_12_di" bpmnElement="F_Pool_Entrar_12"><di:waypoint x="1695" y="970" /><di:waypoint x="1695" y="1075" /><di:waypoint x="1800" y="1075" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_13_di" bpmnElement="F_Pool_Entrar_13"><di:waypoint x="1930" y="1075" /><di:waypoint x="1970" y="1075" /><di:waypoint x="1970" y="685" /><di:waypoint x="2010" y="685" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_14_di" bpmnElement="F_Pool_Entrar_14"><di:waypoint x="2060" y="685" /><di:waypoint x="2140" y="685" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_15_di" bpmnElement="F_Pool_Entrar_15"><di:waypoint x="2035" y="710" /><di:waypoint x="2035" y="815" /><di:waypoint x="2140" y="815" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_16_di" bpmnElement="F_Pool_Entrar_16"><di:waypoint x="2270" y="685" /><di:waypoint x="2290" y="685" /><di:waypoint x="2290" y="1205" /><di:waypoint x="2310" y="1205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_17_di" bpmnElement="F_Pool_Entrar_17"><di:waypoint x="2270" y="815" /><di:waypoint x="2290" y="815" /><di:waypoint x="2290" y="1335" /><di:waypoint x="2310" y="1335" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_18_di" bpmnElement="F_Pool_Entrar_18"><di:waypoint x="2440" y="1205" /><di:waypoint x="2520" y="1205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_19_di" bpmnElement="F_Pool_Entrar_19"><di:waypoint x="2440" y="1335" /><di:waypoint x="2690" y="1335" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_20_di" bpmnElement="F_Pool_Entrar_20"><di:waypoint x="2545" y="1180" /><di:waypoint x="2545" y="945" /><di:waypoint x="2990" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_21_di" bpmnElement="F_Pool_Entrar_21"><di:waypoint x="2545" y="1180" /><di:waypoint x="2545" y="1075" /><di:waypoint x="2820" y="1075" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_22_di" bpmnElement="F_Pool_Entrar_22"><di:waypoint x="2715" y="1310" /><di:waypoint x="2715" y="945" /><di:waypoint x="2990" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_23_di" bpmnElement="F_Pool_Entrar_23"><di:waypoint x="2715" y="1310" /><di:waypoint x="2715" y="1075" /><di:waypoint x="2820" y="1075" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_24_di" bpmnElement="F_Pool_Entrar_24"><di:waypoint x="2950" y="1075" /><di:waypoint x="3037" y="1075" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pool_Entrar_25_di" bpmnElement="F_Pool_Entrar_25"><di:waypoint x="3120" y="945" /><di:waypoint x="3207" y="945" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_0_di" bpmnElement="Msg_0"><di:waypoint x="1185" y="145" /><di:waypoint x="1185" y="406" /><di:waypoint x="165" y="406" /><di:waypoint x="165" y="667" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

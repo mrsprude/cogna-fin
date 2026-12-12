@@ -1,0 +1,37 @@
+# Plano do cogna-fin
+
+Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
+
+| # | Etapa | Status | Observações |
+|---|-------|--------|-------------|
+| 0 | Documentação viva (`CLAUDE.md`, `docs/`) | ✅ | Diagramas, BPMN e ADRs criados a partir do código e das migrations |
+| 1 | Diagnóstico do problema nº 1 (não passa do onboarding) | ✅ | Causa: usuário logado sem GRANT nas tabelas; o layout tratava o erro como "não é membro" e voltava ao onboarding |
+| 2 | Corrigir o nº 1 e validar no navegador | ✅ | Migration `003_permissoes.sql` rodada no Supabase + layout mostra o erro. Validado em 2026-12-11: espaço criado e Painel aberto |
+| 3 | Refatoração para Clean Architecture | ✅ | Plano aprovado (fases A1–A3 Python, B1–B5 TypeScript). ✅ A1: cálculo do resumo em `backend/domain/resumo.py`. ✅ A2: repositório Supabase + caso de uso `gerar_resumo`; 17 testes. ✅ A3: handler fino, `backend/` validado num deploy Preview. ✅ B1: `src/domain/dinheiro.ts` (centavos) + Vitest, `format.ts` em `src/presentation/`. ✅ B2: entidades, regras de dívida (parcelas, saldo) e interfaces de repositório em `src/domain/`; 38 testes TS. ✅ B3: clientes em `src/infrastructure/supabase/`, conversão banco ↔ domínio e 4 repositórios; 42 testes TS. ✅ B4: 9 casos de uso em `src/application/` com Zod; 57 testes TS. ✅ B5: todas as telas (Dívidas, Painel, Convite, Onboarding e layout) usam as camadas; 61 testes TS + 17 Python |
+| 4 | Teto mensal por categoria (tela) | ✅ | Tela `/categorias` + caso de uso `definirTetoCategoria` (66 testes TS). Validado em 2026-12-11 |
+| 5 | Painel de investimentos, versão manual | ✅ | Escopo confirmado: ativos, aportes, resgates, saldos, rendimento estimado; sem cotação automática, gráfico nem metas. Aportes não entram nas despesas. Tela `/investimentos` (80 testes TS). Validado em 2026-12-11 |
+| 6 | Teste do convite com o segundo usuário | ✅ | Validado em 2026-12-11: segundo usuário entrou pelo link com o mesmo email e vê os mesmos dados; email diferente recebe "Convite inválido" |
+| 7 | Deploy na Vercel | 🔄 | GitHub conectado; build Preview passando (2026-12-11). Faltam as variáveis de ambiente, as URLs no Supabase e o merge no `main` |
+
+## Telas
+
+| Tela | Rota | Situação |
+|------|------|----------|
+| Login / criar conta | `/login` | existe |
+| Onboarding (criar espaço ou aceitar convite) | `/onboarding` | existe (criar espaço e aceitar convite validados) |
+| Painel (resumo, lançamentos, categorias) | `/painel` | existe |
+| Dívidas e renegociação | `/dividas` | existe |
+| Convidar | `/convite` | existe |
+| Metas do ano | `/metas` | planejado (tabela `goals` já existe) |
+| Mesadas | `/mesadas` | planejado (tabela `allowances` já existe) |
+| Investimentos | `/investimentos` | existe (versão manual) |
+| Categorias (teto mensal) | `/categorias` | existe |
+
+## Pendências técnicas anotadas
+
+- Dinheiro em centavos em todo o código; só o banco (numeric) e o JSON da função Python usam reais.
+- `npm audit` aponta alerta alto no `postcss` (dependência interna do Next.js); não usar `--force` sem avaliar.
+- `@supabase/ssr` está na 0.5.2 (atual: 0.12.x). Os erros de tipo foram corrigidos tipando os cookies; atualizar a biblioteca só com aprovação.
+- Deploys Preview ficam protegidos por login da Vercel (Vercel Authentication).
+- Testes: Python em `tests/` (resumo); TypeScript com Vitest (dinheiro). Renegociação testada em `src/domain/divida.test.ts`. Falta o da mesada (quando a tela existir).
+- Convite não envia email (decisão: por enquanto, link por WhatsApp).

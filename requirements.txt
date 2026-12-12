@@ -1,0 +1,1 @@
+# A função api/summary.py usa só a biblioteca padrão do Python.

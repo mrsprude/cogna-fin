@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+.vercel
+__pycache__
+*.pyc
+next-env.d.ts
+
+# Arquivo extra que o Windows cria ao copiar arquivos
+*:Zone.Identifier
+
+# Cache da checagem de tipos do TypeScript
+*.tsbuildinfo

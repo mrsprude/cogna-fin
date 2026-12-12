@@ -1,0 +1,101 @@
+// Dívidas, renegociações e parcelas. Regras puras: sem Supabase nem React.
+// Valores em centavos; datas como texto ISO "AAAA-MM-DD".
+// Os códigos de status e modo são os mesmos do banco.
+
+import type { Centavos } from "./dinheiro";
+
+export type StatusDivida = "open" | "renegotiated" | "paid";
+export type ModoRenegociacao = "lump_sum" | "installments";
+
+export type Parcela = {
+  id: string;
+  numero: number;
+  vencimento: string;
+  valor: Centavos;
+  pagaEm: string | null;
+};
+
+export type Negociacao = {
+  id: string;
+  modo: ModoRenegociacao;
+  total: Centavos;
+  quantidadeParcelas: number;
+  negociadaEm: string;
+  observacoes: string | null;
+  parcelas: Parcela[];
+};
+
+export type Divida = {
+  id: string;
+  credor: string;
+  descricao: string | null;
+  valorOriginal: Centavos;
+  status: StatusDivida;
+  negociacoes: Negociacao[];
+};
+
+export type NovaDivida = {
+  credor: string;
+  descricao: string | null;
+  valorOriginal: Centavos;
+};
+
+export type Renegociacao = {
+  dividaId: string;
+  modo: ModoRenegociacao;
+  total: Centavos;
+  quantidadeParcelas: number; // ignorado à vista (vira 1)
+  primeiroVencimento: string;
+  observacoes: string | null;
+};
+
+export type ParcelaPrevista = { numero: number; vencimento: string; valor: Centavos };
+
+/** Soma meses a uma data ISO; se o dia não existir no mês, usa o último dia (como o Postgres). */
+export function somarMeses(iso: string, meses: number): string {
+  const [a, m, d] = iso.split("-").map(Number);
+  const alvo = new Date(Date.UTC(a, m - 1 + meses, 1));
+  const ultimoDia = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate();
+  alvo.setUTCDate(Math.min(d, ultimoDia));
+  return alvo.toISOString().slice(0, 10);
+}
+
+/**
+ * Parcelas de uma renegociação — mesma regra da função SQL renegotiate_debt():
+ * à vista = 1 parcela; cada parcela vence 1 mês depois da anterior;
+ * todas valem total / n arredondado para baixo, e a ÚLTIMA absorve o centavo que sobra.
+ */
+export function gerarParcelas(
+  modo: ModoRenegociacao,
+  total: Centavos,
+  quantidade: number,
+  primeiroVencimento: string
+): ParcelaPrevista[] {
+  const n = modo === "lump_sum" ? 1 : Math.max(Math.trunc(quantidade) || 1, 1);
+  const base = Math.floor(total / n);
+  return Array.from({ length: n }, (_, i) => ({
+    numero: i + 1,
+    vencimento: somarMeses(primeiroVencimento, i),
+    valor: i === n - 1 ? total - base * (n - 1) : base,
+  }));
+}
+
+/** Quanto ainda falta pagar: o valor original, ou a soma das parcelas não pagas se renegociada. */
+export function saldoEmAberto(divida: Divida): Centavos {
+  if (divida.status === "paid") return 0;
+  const parcelas = divida.negociacoes.flatMap((n) => n.parcelas);
+  if (parcelas.length === 0) return divida.valorOriginal;
+  return parcelas.filter((p) => !p.pagaEm).reduce((soma, p) => soma + p.valor, 0);
+}
+
+/** Total ainda a pagar de várias dívidas. */
+export function totalEmAberto(dividas: Divida[]): Centavos {
+  return dividas.reduce((soma, d) => soma + saldoEmAberto(d), 0);
+}
+
+/** Pagar esta parcela quita a dívida? (é a última parcela ainda aberta) */
+export function quitaAoPagar(divida: Divida, parcelaId: string): boolean {
+  return divida.negociacoes
+    .flatMap((n) => n.parcelas)
+    .filter((p) => p.id !== parcelaId && !p.pagaEm).length === 0;
+}

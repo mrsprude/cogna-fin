@@ -1,0 +1,40 @@
+"use client";
+
+// Rota /painel: só monta as peças. O resumo vem da função Python; as regras
+// ficam em src/domain e src/application; a tela em src/presentation/painel.
+
+import { useMemo } from "react";
+import { ApiResumoRepository } from "@/infrastructure/api/resumoApi";
+import { SupabaseCategoriaRepository } from "@/infrastructure/repositorios/categoriaRepository";
+import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
+import { SupabaseLancamentoRepository } from "@/infrastructure/repositorios/lancamentoRepository";
+import { createClient } from "@/infrastructure/supabase/client";
+import { FiltroPeriodo } from "@/presentation/painel/FiltroPeriodo";
+import { FormLancamento } from "@/presentation/painel/FormLancamento";
+import { ResumoPeriodo } from "@/presentation/painel/ResumoPeriodo";
+import { type RepositoriosPainel, usePainel } from "@/presentation/painel/usePainel";
+import { useEspaco } from "@/presentation/useEspaco";
+
+export default function PainelPage() {
+  const { repos, espacoRepo } = useMemo(() => {
+    const db = createClient();
+    const repos: RepositoriosPainel = {
+      resumo: new ApiResumoRepository(db),
+      categorias: new SupabaseCategoriaRepository(db),
+      lancamentos: new SupabaseLancamentoRepository(db),
+    };
+    return { repos, espacoRepo: new SupabaseEspacoRepository(db) };
+  }, []);
+  const { espacoId, usuarioId } = useEspaco(espacoRepo);
+  const { pedido, setPedido, resumo, categorias, erro, lancar, novaCategoria } = usePainel(repos, espacoId);
+
+  return (
+    <>
+      <h1>Painel</h1>
+      <FiltroPeriodo pedido={pedido} onMudar={setPedido} />
+      {erro && <p className="error">{erro}</p>}
+      {resumo && <ResumoPeriodo resumo={resumo} />}
+      <FormLancamento categorias={categorias} usuarioId={usuarioId} onLancar={lancar} onCriarCategoria={novaCategoria} />
+    </>
+  );
+}

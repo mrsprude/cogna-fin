@@ -103,6 +103,8 @@ button {
 button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 button:disabled { opacity: .5; cursor: default; }
 button.ghost.perigo { color: var(--bad); }
+button.link { background: none; border: 0; padding: 0; font-weight: 400; color: var(--accent); text-decoration: underline; font-size: inherit; }
+button.link.perigo { color: var(--bad); }
 
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }

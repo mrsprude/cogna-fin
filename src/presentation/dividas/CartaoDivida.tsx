@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
+import type { EntradaEditarDivida } from "@/application/editarDivida";
 import type { EntradaRenegociarDivida } from "@/application/renegociarDivida";
 import type { Resultado } from "@/application/resultado";
-import type { Divida, Parcela, StatusDivida } from "@/domain/divida";
+import { type Divida, type Parcela, parcelasPagas, type StatusDivida } from "@/domain/divida";
 import { brlCentavos, dataBR } from "@/presentation/format";
+import { FormEditarDivida } from "./FormEditarDivida";
 import { FormRenegociacao } from "./FormRenegociacao";
 
 const STATUS: Record<StatusDivida, string> = { open: "em aberto", renegotiated: "renegociada", paid: "quitada" };
@@ -15,9 +18,57 @@ type Props = {
   onFecharRenegociacao: () => void;
   onRenegociar: (entrada: EntradaRenegociarDivida) => Promise<Resultado>;
   onPagar: (divida: Divida, parcela: Parcela) => void;
+  onEditar: (dividaId: string, entrada: EntradaEditarDivida) => Promise<Resultado>;
+  onRemover: (divida: Divida) => Promise<Resultado>;
+  onDesfazer: (divida: Divida) => Promise<Resultado>;
+  onDesmarcar: (divida: Divida, parcela: Parcela) => Promise<Resultado>;
 };
 
-export function CartaoDivida({ divida: d, renegociando, onAbrirRenegociacao, onFecharRenegociacao, onRenegociar, onPagar }: Props) {
+/** Aviso usado ao remover ou desfazer: parcelas pagas somem das despesas do Painel. */
+function avisoPagas(d: Divida): string {
+  const pagas = parcelasPagas(d);
+  if (pagas.length === 0) return "";
+  const total = pagas.reduce((s, p) => s + p.valor, 0);
+  return `\n\nAtenção: ${pagas.length === 1 ? "1 parcela já paga" : `${pagas.length} parcelas já pagas`} (${brlCentavos(total)}) também ${pagas.length === 1 ? "sairá" : "sairão"} das despesas do Painel.`;
+}
+
+export function CartaoDivida(props: Props) {
+  const { divida: d, renegociando, onAbrirRenegociacao, onFecharRenegociacao, onRenegociar, onPagar } = props;
+  const [editando, setEditando] = useState(false);
+
+  async function remover() {
+    if (window.confirm(`Remover a dívida com ${d.credor}? As renegociações e parcelas dela também serão apagadas.${avisoPagas(d)}`)) {
+      await props.onRemover(d);
+    }
+  }
+
+  async function desfazer() {
+    if (window.confirm(`Desfazer a renegociação da dívida com ${d.credor}? As parcelas serão apagadas e a dívida volta a "em aberto".${avisoPagas(d)}`)) {
+      await props.onDesfazer(d);
+    }
+  }
+
+  async function desmarcar(p: Parcela) {
+    if (window.confirm(`Desmarcar a parcela ${p.numero} (${brlCentavos(p.valor)}) como paga?`)) await props.onDesmarcar(d, p);
+  }
+
+  if (editando) {
+    return (
+      <div className="card">
+        <h2>Editar dívida</h2>
+        <FormEditarDivida
+          divida={d}
+          onCancelar={() => setEditando(false)}
+          onSalvar={async (e) => {
+            const r = await props.onEditar(d.id, e);
+            if (r.ok) setEditando(false);
+            return r;
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="card">
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -31,8 +82,12 @@ export function CartaoDivida({ divida: d, renegociando, onAbrirRenegociacao, onF
         </div>
       </div>
 
-      {d.status === "open" && !renegociando && (
-        <p><button className="ghost" onClick={onAbrirRenegociacao}>Registrar renegociação</button></p>
+      {!renegociando && (
+        <div className="meta-acoes" style={{ marginTop: 8 }}>
+          {d.status === "open" && <button className="ghost" onClick={onAbrirRenegociacao}>Registrar renegociação</button>}
+          <button type="button" className="ghost" onClick={() => setEditando(true)}>Editar</button>
+          <button type="button" className="ghost perigo" onClick={remover}>Remover</button>
+        </div>
       )}
 
       {renegociando && <FormRenegociacao divida={d} onSalvar={onRenegociar} onCancelar={onFecharRenegociacao} />}
@@ -42,6 +97,8 @@ export function CartaoDivida({ divida: d, renegociando, onAbrirRenegociacao, onF
           <div className="muted" style={{ fontSize: ".85rem" }}>
             Renegociada em {dataBR(n.negociadaEm)} ·{" "}
             {n.modo === "lump_sum" ? "à vista" : `parcelada em ${n.quantidadeParcelas}x`} · total {brlCentavos(n.total)}
+            {" · "}
+            <button type="button" className="link perigo" onClick={desfazer}>Desfazer renegociação</button>
           </div>
           <table>
             <tbody>
@@ -52,7 +109,10 @@ export function CartaoDivida({ divida: d, renegociando, onAbrirRenegociacao, onF
                   <td className="num">{brlCentavos(p.valor)}</td>
                   <td className="num">
                     {p.pagaEm ? (
-                      <span className="badge">paga em {dataBR(p.pagaEm)}</span>
+                      <>
+                        <span className="badge">paga em {dataBR(p.pagaEm)}</span>{" "}
+                        <button type="button" className="link" onClick={() => desmarcar(p)}>desmarcar</button>
+                      </>
                     ) : (
                       <button className="ghost" onClick={() => onPagar(d, p)}>Marcar como paga</button>
                     )}

@@ -11,8 +11,7 @@ App compartilhado de finanças: Next.js (TypeScript) + funções Python na Verce
 
 - Investimentos (versão manual): ativos, aportes, resgates, saldos e rendimento estimado
 - Metas do ano: valor alvo e prazo opcionais, progresso informado à mão, concluir ou desistir
-
-Falta a tela de **mesadas**. A tabela dela já existe no banco.
+- Mesadas: valor mensal por pessoa; o gasto é marcado no lançamento ("Saiu da mesada de") e a tela mostra o saldo do mês
 
 ## 1. Supabase
 
@@ -85,4 +84,6 @@ supabase/migrations       SQL do banco
 
 ## Próximos passos
 
-2. Tela de mesadas (tabela `allowances`) e saldo por pessoa
+1. Ligar as metas aos investimentos e às dívidas (progresso automático)
+2. Enviar o convite por email
+3. Cotação automática dos investimentos

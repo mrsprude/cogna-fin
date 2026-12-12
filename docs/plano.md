@@ -15,6 +15,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 8 | Novo layout | ✅ | Menu lateral (barra no topo no celular); Painel com cards de mês, semestre e ano, cada um com um anel de quanto das receitas já foi gasto (clicar abre os detalhes); gráficos circulares em SVG próprio, sem biblioteca: rosca de gastos por categoria (Painel) e da carteira por tipo (Investimentos), anel de quanto já foi pago (Dívidas) e de tetos usados no mês (Categorias). Convidar fica sem gráfico. 92 testes TS. Validado em 2026-12-12 |
 | 9 | Editar e remover lançamentos | ✅ | Lista "Lançamentos" do período aberto no Painel, com Editar (mesmas validações do criar; quem pagou e a mesada não mudam) e Remover (pede confirmação). Casos de uso `editarLancamento` e `removerLancamento`; sem migration (a RLS e o GRANT da 003 já permitiam). Parcelas de dívida ficam na tela Dívidas. 102 testes TS. Validado em 2026-12-12 |
 | 10 | Tela Metas | ✅ | Metas por ano: criar, editar, atualizar o valor já juntado (manual), concluir, desistir, reativar e remover. Anel de progresso por meta (em "Limite de gastos", passar do alvo fica vermelho) e placar do ano (desistidas não contam). Sem migration (tabela `goals`, RLS e GRANT já existiam). 5 casos de uso; 118 testes TS. Ligação automática com Investimentos/Dívidas: planejado. Validado em 2026-12-12 |
+| 11 | Tela Mesadas | 🔄 | Mesada por pessoa (valor mensal): criar, editar, pausar, reativar e remover. Por mês: anel do quanto já foi gasto, saldo e alerta de estouro, com a lista de gastos. Campo "Saiu da mesada de" ao lançar e editar despesas no Painel. O gasto continua nas despesas do Painel; a sobra não passa de mês. Sem migration. 127 testes TS. Falta validar no navegador |
 
 ## Telas
 
@@ -26,7 +27,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | Dívidas e renegociação | `/dividas` | existe |
 | Convidar | `/convite` | existe |
 | Metas do ano | `/metas` | existe (progresso manual) |
-| Mesadas | `/mesadas` | planejado (tabela `allowances` já existe) |
+| Mesadas | `/mesadas` | existe |
 | Investimentos | `/investimentos` | existe (versão manual) |
 | Categorias (teto mensal) | `/categorias` | existe |
 

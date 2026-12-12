@@ -150,4 +150,4 @@ erDiagram
 | `debts`, `debt_negotiations`, `debt_installments` | dívidas |
 | `investments`, `investment_entries` | investimentos (versão manual; `goal_id` ainda não usado) |
 | `goals` | tela Metas (`/metas`): progresso manual em `current_amount`; ligação automática com investimentos/dívidas planejada |
-| `allowances` | nenhuma tela ainda (planejado) |
+| `allowances`, `transactions.allowance_id` | tela Mesadas (`/mesadas`) e campo "Saiu da mesada de" no Painel |

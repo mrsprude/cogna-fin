@@ -3,6 +3,7 @@
 // Em caso de erro, os métodos lançam um Error com a mensagem para a tela.
 
 import type { Categoria, NovaCategoria } from "./categoria";
+import type { Centavos } from "./dinheiro";
 import type { Divida, NovaDivida, Renegociacao } from "./divida";
 import type { Convite, Membro } from "./espaco";
 import type { NovoLancamento } from "./lancamento";
@@ -20,6 +21,8 @@ export interface DividaRepository {
 export interface CategoriaRepository {
   listar(): Promise<Categoria[]>;
   criar(espacoId: string, categoria: NovaCategoria): Promise<void>;
+  /** Define o teto mensal (null remove o teto). */
+  definirTeto(categoriaId: string, teto: Centavos | null): Promise<void>;
 }
 
 export interface LancamentoRepository {

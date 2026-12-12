@@ -47,8 +47,8 @@ A refatoração da etapa 3 terminou (2026-12-11): o código segue o diagrama "Al
 | Camada | TypeScript | Python |
 |--------|-----------|--------|
 | Rotas finas | `src/app/**/page.tsx`, `src/app/(app)/layout.tsx` (montam repositórios e componentes) | `api/summary.py` |
-| Apresentação | `src/presentation/` — hooks (`useEspaco`, `useDividas`, `usePainel`, `useConvites`), formulários e cartões por tela, `format.ts` | — |
-| Casos de uso | `src/application/` — 9 casos de uso com esquema Zod e `Resultado` | `backend/application/gerar_resumo.py` |
+| Apresentação | `src/presentation/` — hooks (`useEspaco`, `useDividas`, `usePainel`, `useConvites`, `useCategorias`), formulários e cartões por tela, `format.ts` | — |
+| Casos de uso | `src/application/` — 10 casos de uso com esquema Zod e `Resultado` | `backend/application/gerar_resumo.py` |
 | Domínio | `src/domain/` — dinheiro em centavos, dívida (parcelas, saldo), categoria, lançamento, espaço, resumo, interfaces de repositório | `backend/domain/` — cálculo do resumo, interface do repositório |
 | Infraestrutura | `src/infrastructure/` — clientes Supabase, conversão banco ↔ domínio, 4 repositórios Supabase e o `ResumoRepository` que chama a função Python | `backend/infrastructure/supabase_repo.py` |
 

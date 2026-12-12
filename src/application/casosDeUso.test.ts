@@ -164,7 +164,7 @@ describe("criarLancamento", () => {
 
 describe("categoria, espaço e convite", () => {
   it("criarCategoria recusa nome vazio", async () => {
-    const repo: CategoriaRepository = { listar: async () => [], criar: async () => {} };
+    const repo: CategoriaRepository = { listar: async () => [], criar: async () => {}, definirTeto: async () => {} };
     expect(await criarCategoria(repo, "h1", { nome: "  ", tipo: "expense" })).toEqual({
       ok: false,
       erro: "Informe o nome da categoria.",

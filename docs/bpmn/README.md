@@ -89,6 +89,17 @@ flowchart TD
   l10 --> l11([Painel mostra o resumo])
 ```
 
+### Definir teto mensal (tela Categorias)
+
+```mermaid
+flowchart TD
+  t1([Quer limitar os gastos<br/>de uma categoria]) --> t2[Abre Categorias e digita o teto<br/>vazio = sem teto]
+  t2 --> t3{Valor válido e<br/>categoria de despesa?}
+  t3 -- não --> t4[Mostra erro]
+  t3 -- sim --> t5[(update categories.monthly_budget)]
+  t5 --> t6([Teto salvo; o Painel compara<br/>gasto x teto x nº de meses])
+```
+
 ## Mesada (planejado)
 
 ```mermaid

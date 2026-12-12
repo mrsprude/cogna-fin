@@ -144,6 +144,6 @@ erDiagram
 | Tabela | Usada hoje por |
 |--------|----------------|
 | `households`, `household_members`, `household_invites` | onboarding, layout, convite |
-| `categories`, `transactions` | painel |
+| `categories`, `transactions` | painel; `categories` também em categorias (teto mensal) |
 | `debts`, `debt_negotiations`, `debt_installments` | dívidas |
 | `allowances`, `goals`, `investments`, `investment_entries` | nenhuma tela ainda (planejado) |

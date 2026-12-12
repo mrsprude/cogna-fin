@@ -6,7 +6,7 @@ App compartilhado de finanças: Next.js (TypeScript) + funções Python na Verce
 
 - Login por email e senha, com espaço compartilhado do casal e convite por link
 - Painel com visão mensal, semestral e anual (cálculo em Python, `api/summary.py`)
-- Lançamentos de receitas e despesas, com categorias e teto mensal por categoria (o teto ainda não tem tela; veja "Próximos passos")
+- Lançamentos de receitas e despesas, com categorias e teto mensal por categoria (tela Categorias)
 - Dívidas: cadastro, renegociação (à vista ou parcelada) e marcação de parcelas pagas. As parcelas entram nas despesas do mês de vencimento.
 
 Faltam as telas de **metas do ano**, **mesadas** e **investimentos**. As tabelas delas já existem no banco.
@@ -80,4 +80,3 @@ supabase/migrations       SQL do banco
 1. Tela de metas do ano (tabela `goals`)
 2. Tela de mesadas (tabela `allowances`) e saldo por pessoa
 3. Painel de investimentos (tabelas `investments` e `investment_entries`)
-4. Tela para definir o teto mensal de cada categoria

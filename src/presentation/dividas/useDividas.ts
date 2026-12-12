@@ -5,7 +5,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { cadastrarDivida, type EntradaCadastrarDivida } from "@/application/cadastrarDivida";
+import { desfazerRenegociacao } from "@/application/desfazerRenegociacao";
+import { desmarcarParcela } from "@/application/desmarcarParcela";
+import { editarDivida, type EntradaEditarDivida } from "@/application/editarDivida";
 import { pagarParcela } from "@/application/pagarParcela";
+import { removerDivida } from "@/application/removerDivida";
 import { type EntradaRenegociarDivida, renegociarDivida } from "@/application/renegociarDivida";
 import type { Resultado } from "@/application/resultado";
 import type { Divida, Parcela } from "@/domain/divida";
@@ -62,5 +66,25 @@ export function useDividas(repo: DividaRepository, espacoId: string | null) {
     [repo, concluir]
   );
 
-  return { dividas, erro, cadastrar, renegociar, pagar };
+  // Editar: o erro aparece no próprio formulário do card (ele continua aberto).
+  const editar = useCallback(
+    async (dividaId: string, entrada: EntradaEditarDivida): Promise<Resultado> => {
+      const r = await editarDivida(repo, dividaId, entrada);
+      if (r.ok) {
+        setErro(null);
+        await carregar();
+      }
+      return r;
+    },
+    [repo, carregar]
+  );
+
+  const remover = useCallback(async (divida: Divida) => concluir(await removerDivida(repo, divida.id)), [repo, concluir]);
+  const desfazer = useCallback(async (divida: Divida) => concluir(await desfazerRenegociacao(repo, divida)), [repo, concluir]);
+  const desmarcar = useCallback(
+    async (divida: Divida, parcela: Parcela) => concluir(await desmarcarParcela(repo, divida, parcela.id)),
+    [repo, concluir]
+  );
+
+  return { dividas, erro, cadastrar, renegociar, pagar, editar, remover, desfazer, desmarcar };
 }

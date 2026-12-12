@@ -114,3 +114,18 @@ export function quitaAoPagar(divida: Divida, parcelaId: string): boolean {
     .flatMap((n) => n.parcelas)
     .filter((p) => p.id !== parcelaId && !p.pagaEm).length === 0;
 }
+
+/** Parcelas já pagas da dívida (de qualquer negociação). */
+export function parcelasPagas(divida: Divida): Parcela[] {
+  return divida.negociacoes.flatMap((n) => n.parcelas).filter((p) => p.pagaEm !== null);
+}
+
+/** Situação da dívida depois de desmarcar uma parcela paga: quitada volta a renegociada. */
+export function statusAoDesmarcar(divida: Divida): StatusDivida {
+  return divida.status === "paid" ? "renegotiated" : divida.status;
+}
+
+/** Só dá para desfazer a renegociação de uma dívida que tem renegociação. */
+export function podeDesfazerRenegociacao(divida: Divida): boolean {
+  return divida.negociacoes.length > 0;
+}

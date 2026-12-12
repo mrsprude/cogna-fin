@@ -9,7 +9,11 @@ import { criarCategoria } from "./criarCategoria";
 import { criarConvite } from "./criarConvite";
 import { criarEspaco } from "./criarEspaco";
 import { criarLancamento } from "./criarLancamento";
+import { desfazerRenegociacao } from "./desfazerRenegociacao";
+import { desmarcarParcela } from "./desmarcarParcela";
+import { editarDivida } from "./editarDivida";
 import { pagarParcela } from "./pagarParcela";
+import { removerDivida } from "./removerDivida";
 import { renegociarDivida } from "./renegociarDivida";
 
 function dividaRepoFalso() {
@@ -20,6 +24,11 @@ function dividaRepoFalso() {
     renegociar: async (...a) => void chamadas.push(["renegociar", ...a]),
     marcarParcelaPaga: async (...a) => void chamadas.push(["paga", ...a]),
     marcarQuitada: async (...a) => void chamadas.push(["quitada", ...a]),
+    editar: async (...a) => void chamadas.push(["editar", ...a]),
+    remover: async (...a) => void chamadas.push(["remover", ...a]),
+    desfazerRenegociacao: async (...a) => void chamadas.push(["desfazer", ...a]),
+    desmarcarParcelaPaga: async (...a) => void chamadas.push(["desmarcar", ...a]),
+    definirStatus: async (...a) => void chamadas.push(["status", ...a]),
   };
   return { repo, chamadas };
 }
@@ -134,6 +143,63 @@ describe("pagarParcela", () => {
       ["paga", "p2", "2026-02-01"],
       ["quitada", "d1"],
     ]);
+  });
+});
+
+describe("editar, remover e desfazer enganos na dívida", () => {
+  const parcelada: Divida = {
+    id: "d1",
+    credor: "Banco",
+    descricao: null,
+    valorOriginal: 150000,
+    status: "paid",
+    negociacoes: [
+      {
+        id: "n1",
+        modo: "installments",
+        total: 60000,
+        quantidadeParcelas: 2,
+        negociadaEm: "2026-01-01",
+        observacoes: null,
+        parcelas: [
+          { id: "p1", numero: 1, vencimento: "2026-01-10", valor: 30000, pagaEm: "2026-01-09" },
+          { id: "p2", numero: 2, vencimento: "2026-02-10", valor: 30000, pagaEm: "2026-02-09" },
+        ],
+      },
+    ],
+  };
+
+  it("editar valida e grava em centavos", async () => {
+    const { repo, chamadas } = dividaRepoFalso();
+    expect((await editarDivida(repo, "d1", { credor: " Banco X ", descricao: "", valorOriginal: "1.200,00" })).ok).toBe(true);
+    expect(chamadas).toEqual([["editar", "d1", { credor: "Banco X", descricao: null, valorOriginal: 120000 }]]);
+    expect((await editarDivida(repo, "d1", { credor: "", descricao: "", valorOriginal: "1" })).ok).toBe(false);
+  });
+
+  it("remover pelo id; id vazio é recusado", async () => {
+    const { repo, chamadas } = dividaRepoFalso();
+    expect((await removerDivida(repo, "d1")).ok).toBe(true);
+    expect((await removerDivida(repo, "")).ok).toBe(false);
+    expect(chamadas).toEqual([["remover", "d1"]]);
+  });
+
+  it("desmarcar parcela de dívida quitada volta a renegociada", async () => {
+    const { repo, chamadas } = dividaRepoFalso();
+    expect((await desmarcarParcela(repo, parcelada, "p2")).ok).toBe(true);
+    expect(chamadas).toEqual([["desmarcar", "p2"], ["status", "d1", "renegotiated"]]);
+  });
+
+  it("desmarcar recusa parcela inexistente ou ainda aberta", async () => {
+    const aberta: Divida = { ...parcelada, status: "renegotiated", negociacoes: [{ ...parcelada.negociacoes[0], parcelas: [{ ...parcelada.negociacoes[0].parcelas[0], pagaEm: null }] }] };
+    expect((await desmarcarParcela(dividaRepoFalso().repo, parcelada, "x")).ok).toBe(false);
+    expect(await desmarcarParcela(dividaRepoFalso().repo, aberta, "p1")).toEqual({ ok: false, erro: "Esta parcela ainda não está paga." });
+  });
+
+  it("desfazer renegociação só quando existe uma", async () => {
+    const { repo, chamadas } = dividaRepoFalso();
+    expect((await desfazerRenegociacao(repo, parcelada)).ok).toBe(true);
+    expect((await desfazerRenegociacao(repo, { ...parcelada, negociacoes: [] })).ok).toBe(false);
+    expect(chamadas).toEqual([["desfazer", "d1"]]);
   });
 });
 

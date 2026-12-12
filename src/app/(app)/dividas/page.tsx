@@ -21,7 +21,7 @@ export default function DividasPage() {
     return { repo: new SupabaseDividaRepository(db), espacoRepo: new SupabaseEspacoRepository(db) };
   }, []);
   const { espacoId } = useEspaco(espacoRepo);
-  const { dividas, erro, cadastrar, renegociar, pagar } = useDividas(repo, espacoId);
+  const { dividas, erro, cadastrar, renegociar, pagar, editar, remover, desfazer, desmarcar } = useDividas(repo, espacoId);
   const progresso = progressoDasDividas(dividas);
   const [renegociandoId, setRenegociandoId] = useState<string | null>(null);
 
@@ -57,6 +57,10 @@ export default function DividasPage() {
           onFecharRenegociacao={() => setRenegociandoId(null)}
           onRenegociar={renegociar}
           onPagar={pagar}
+          onEditar={editar}
+          onRemover={remover}
+          onDesfazer={desfazer}
+          onDesmarcar={desmarcar}
         />
       ))}
 

@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { centavosParaReais } from "@/domain/dinheiro";
-import type { Divida, NovaDivida, Renegociacao } from "@/domain/divida";
+import type { Divida, NovaDivida, Renegociacao, StatusDivida } from "@/domain/divida";
 import type { DividaRepository } from "@/domain/repositorios";
 import { dividaDoBanco, type LinhaDivida } from "@/infrastructure/supabase/mapeamento";
 
@@ -49,4 +49,41 @@ export class SupabaseDividaRepository implements DividaRepository {
     const { error } = await this.db.from("debts").update({ status: "paid" }).eq("id", dividaId);
     if (error) throw new Error(error.message);
   }
+
+  async editar(dividaId: string, d: NovaDivida): Promise<void> {
+    const { data, error } = await this.db
+      .from("debts")
+      .update({ creditor: d.credor, description: d.descricao, original_amount: centavosParaReais(d.valorOriginal) })
+      .eq("id", dividaId)
+      .select("id");
+    confirmar(data, error);
+  }
+
+  async remover(dividaId: string): Promise<void> {
+    const { data, error } = await this.db.from("debts").delete().eq("id", dividaId).select("id");
+    confirmar(data, error);
+  }
+
+  async desfazerRenegociacao(dividaId: string): Promise<void> {
+    // Apagar a negociação apaga as parcelas dela (on delete cascade).
+    const { error } = await this.db.from("debt_negotiations").delete().eq("debt_id", dividaId);
+    if (error) throw new Error(error.message);
+    await this.definirStatus(dividaId, "open");
+  }
+
+  async desmarcarParcelaPaga(parcelaId: string): Promise<void> {
+    const { data, error } = await this.db.from("debt_installments").update({ paid_at: null }).eq("id", parcelaId).select("id");
+    confirmar(data, error);
+  }
+
+  async definirStatus(dividaId: string, status: StatusDivida): Promise<void> {
+    const { data, error } = await this.db.from("debts").update({ status }).eq("id", dividaId).select("id");
+    confirmar(data, error);
+  }
+}
+
+/** Erro do banco vira exceção; nenhuma linha alterada = não existe (ou não é deste espaço). */
+function confirmar(data: unknown[] | null, error: { message: string } | null): void {
+  if (error) throw new Error(error.message);
+  if (!data || data.length === 0) throw new Error("Dívida não encontrada. Ela pode ter sido removida; recarregue a página.");
 }

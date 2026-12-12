@@ -4,7 +4,7 @@
 
 import type { Categoria, NovaCategoria } from "./categoria";
 import type { Centavos } from "./dinheiro";
-import type { Divida, NovaDivida, Renegociacao } from "./divida";
+import type { Divida, NovaDivida, Renegociacao, StatusDivida } from "./divida";
 import type { Convite, Membro } from "./espaco";
 import type { Ativo, NovoAtivo, NovoMovimento } from "./investimento";
 import type { EdicaoLancamento, Lancamento, NovoLancamento } from "./lancamento";
@@ -19,6 +19,14 @@ export interface DividaRepository {
   renegociar(dados: Renegociacao): Promise<void>;
   marcarParcelaPaga(parcelaId: string, data: string): Promise<void>;
   marcarQuitada(dividaId: string): Promise<void>;
+  /** Corrige credor, descrição e valor original (não mexe nas parcelas). */
+  editar(dividaId: string, divida: NovaDivida): Promise<void>;
+  /** Apaga a dívida; renegociações e parcelas vão junto (on delete cascade). */
+  remover(dividaId: string): Promise<void>;
+  /** Apaga as renegociações (e parcelas) e volta a dívida para "em aberto". */
+  desfazerRenegociacao(dividaId: string): Promise<void>;
+  desmarcarParcelaPaga(parcelaId: string): Promise<void>;
+  definirStatus(dividaId: string, status: StatusDivida): Promise<void>;
 }
 
 export interface CategoriaRepository {

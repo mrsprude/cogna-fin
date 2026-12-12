@@ -72,6 +72,31 @@ flowchart TD
   r13 -- não --> r15([Dívida = paid])
 ```
 
+### Corrigir enganos numa dívida
+
+Só existe na versão Mermaid por enquanto: o arquivo `.bpmn` da renegociação ainda não tem esta parte.
+
+```mermaid
+flowchart TD
+  c1([Algo foi registrado errado]) --> c2{O que corrigir?}
+  c2 -- credor, descrição ou valor --> c3[Editar no card<br/>parcelas não mudam]
+  c3 --> c4[(update debts)]
+  c2 -- parcela marcada como paga por engano --> c5[Desmarcar e confirmar]
+  c5 --> c6[(paid_at = null)]
+  c6 --> c7{Dívida estava quitada?}
+  c7 -- sim --> c8[(status = renegotiated)]
+  c7 -- não --> c12
+  c2 -- renegociação errada --> c9[Desfazer renegociação e confirmar<br/>avisa se havia parcelas pagas]
+  c9 --> c10[(delete debt_negotiations<br/>parcelas vão junto, status = open)]
+  c10 --> c11[Registrar a renegociação de novo]
+  c2 -- dívida não existe --> c13[Remover e confirmar<br/>avisa se havia parcelas pagas]
+  c13 --> c14[(delete debts<br/>negociações e parcelas vão junto)]
+  c4 --> c12([Painel e totais se atualizam])
+  c8 --> c12
+  c11 --> c12
+  c14 --> c12
+```
+
 ## Lançamento e resumo mensal
 
 ```mermaid

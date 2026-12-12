@@ -146,4 +146,5 @@ erDiagram
 | `households`, `household_members`, `household_invites` | onboarding, layout, convite |
 | `categories`, `transactions` | painel; `categories` também em categorias (teto mensal) |
 | `debts`, `debt_negotiations`, `debt_installments` | dívidas |
-| `allowances`, `goals`, `investments`, `investment_entries` | nenhuma tela ainda (planejado) |
+| `investments`, `investment_entries` | investimentos (versão manual; `goal_id` ainda não usado) |
+| `allowances`, `goals` | nenhuma tela ainda (planejado) |

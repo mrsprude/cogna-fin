@@ -9,7 +9,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 2 | Corrigir o nº 1 e validar no navegador | ✅ | Migration `003_permissoes.sql` rodada no Supabase + layout mostra o erro. Validado em 2026-12-11: espaço criado e Painel aberto |
 | 3 | Refatoração para Clean Architecture | ✅ | Plano aprovado (fases A1–A3 Python, B1–B5 TypeScript). ✅ A1: cálculo do resumo em `backend/domain/resumo.py`. ✅ A2: repositório Supabase + caso de uso `gerar_resumo`; 17 testes. ✅ A3: handler fino, `backend/` validado num deploy Preview. ✅ B1: `src/domain/dinheiro.ts` (centavos) + Vitest, `format.ts` em `src/presentation/`. ✅ B2: entidades, regras de dívida (parcelas, saldo) e interfaces de repositório em `src/domain/`; 38 testes TS. ✅ B3: clientes em `src/infrastructure/supabase/`, conversão banco ↔ domínio e 4 repositórios; 42 testes TS. ✅ B4: 9 casos de uso em `src/application/` com Zod; 57 testes TS. ✅ B5: todas as telas (Dívidas, Painel, Convite, Onboarding e layout) usam as camadas; 61 testes TS + 17 Python |
 | 4 | Teto mensal por categoria (tela) | ✅ | Tela `/categorias` + caso de uso `definirTetoCategoria` (66 testes TS). Validado em 2026-12-11 |
-| 5 | Painel de investimentos, versão manual | ⏳ | Confirmar escopo antes; cotação automática só na fase 2 |
+| 5 | Painel de investimentos, versão manual | 🔄 | Escopo confirmado: ativos, aportes, resgates, saldos, rendimento estimado; sem cotação automática, gráfico nem metas. Aportes não entram nas despesas. Tela `/investimentos` pronta (80 testes TS); aguardando validação |
 | 6 | Teste do convite com o segundo usuário | ⏳ | Link copiado e enviado por WhatsApp |
 | 7 | Deploy na Vercel | 🔄 | GitHub conectado; build Preview passando (2026-12-11). Faltam as variáveis de ambiente, as URLs no Supabase e o merge no `main` |
 
@@ -24,7 +24,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | Convidar | `/convite` | existe |
 | Metas do ano | `/metas` | planejado (tabela `goals` já existe) |
 | Mesadas | `/mesadas` | planejado (tabela `allowances` já existe) |
-| Investimentos | `/investimentos` | planejado (tabelas `investments` e `investment_entries` já existem) |
+| Investimentos | `/investimentos` | existe (versão manual) |
 | Categorias (teto mensal) | `/categorias` | existe |
 
 ## Pendências técnicas anotadas

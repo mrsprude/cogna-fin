@@ -5,6 +5,7 @@ import type { Categoria, TipoLancamento } from "@/domain/categoria";
 import { centavosParaReais, reaisParaCentavos } from "@/domain/dinheiro";
 import type { Divida, ModoRenegociacao, Negociacao, Parcela, StatusDivida } from "@/domain/divida";
 import type { Convite, Membro, Papel, StatusConvite } from "@/domain/espaco";
+import type { Ativo, Movimento, TipoAtivo, TipoMovimento } from "@/domain/investimento";
 import type { NovoLancamento } from "@/domain/lancamento";
 
 type Numerico = number | string; // numeric do Postgres pode chegar como número ou texto
@@ -106,5 +107,28 @@ export function lancamentoParaBanco(espacoId: string, n: NovoLancamento) {
     allowance_id: n.mesadaId,
     paid_by: n.pagoPor,
     description: n.descricao,
+  };
+}
+
+export type LinhaMovimento = { id: string; entry_date: string; kind: TipoMovimento; amount: Numerico };
+export type LinhaInvestimento = {
+  id: string;
+  name: string;
+  asset_type: TipoAtivo;
+  institution: string | null;
+  investment_entries: LinhaMovimento[] | null;
+};
+
+export function movimentoDoBanco(l: LinhaMovimento): Movimento {
+  return { id: l.id, data: l.entry_date, tipo: l.kind, valor: reaisParaCentavos(l.amount) };
+}
+
+export function ativoDoBanco(l: LinhaInvestimento): Ativo {
+  return {
+    id: l.id,
+    nome: l.name,
+    tipo: l.asset_type,
+    instituicao: l.institution,
+    movimentos: (l.investment_entries ?? []).map(movimentoDoBanco),
   };
 }

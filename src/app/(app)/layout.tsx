@@ -35,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/painel">Painel</Link>
         <Link href="/dividas">Dívidas</Link>
         <Link href="/categorias">Categorias</Link>
+        <Link href="/investimentos">Investimentos</Link>
         <Link href="/convite">Convidar</Link>
         <form action="/auth/signout" method="post" style={{ display: "inline" }}>
           <button className="ghost" type="submit">Sair</button>

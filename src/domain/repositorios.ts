@@ -6,6 +6,7 @@ import type { Categoria, NovaCategoria } from "./categoria";
 import type { Centavos } from "./dinheiro";
 import type { Divida, NovaDivida, Renegociacao } from "./divida";
 import type { Convite, Membro } from "./espaco";
+import type { Ativo, NovoAtivo, NovoMovimento } from "./investimento";
 import type { NovoLancamento } from "./lancamento";
 import type { PedidoResumo, Resumo } from "./resumo";
 
@@ -47,4 +48,12 @@ export interface EspacoRepository {
 export interface ResumoRepository {
   /** Resumo do período, ou null se não há sessão (ainda carregando). */
   buscar(pedido: PedidoResumo): Promise<Resumo | null>;
+}
+
+export interface InvestimentoRepository {
+  /** Ativos do espaço, cada um com todos os seus movimentos. */
+  listar(): Promise<Ativo[]>;
+  cadastrar(espacoId: string, ativo: NovoAtivo): Promise<void>;
+  registrarMovimento(espacoId: string, movimento: NovoMovimento): Promise<void>;
+  excluirMovimento(movimentoId: string): Promise<void>;
 }

@@ -66,3 +66,25 @@ describe("mapeamento banco <-> domínio", () => {
     });
   });
 });
+
+describe("investimentos", () => {
+  it("ativo com movimentos: reais viram centavos", async () => {
+    const { ativoDoBanco } = await import("./mapeamento");
+    const a = ativoDoBanco({
+      id: "i1",
+      name: "Tesouro Selic",
+      asset_type: "fixed_income",
+      institution: null,
+      investment_entries: [{ id: "e1", entry_date: "2026-01-05", kind: "deposit", amount: "1000.10" }],
+    });
+    expect(a).toEqual({
+      id: "i1",
+      nome: "Tesouro Selic",
+      tipo: "fixed_income",
+      instituicao: null,
+      movimentos: [{ id: "e1", data: "2026-01-05", tipo: "deposit", valor: 100010 }],
+    });
+    const semMovimentos = ativoDoBanco({ id: "i2", name: "FII X", asset_type: "fii", institution: "B", investment_entries: null });
+    expect(semMovimentos.movimentos).toEqual([]);
+  });
+});

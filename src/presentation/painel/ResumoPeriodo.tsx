@@ -1,22 +1,16 @@
 "use client";
 
-// Cards de totais, tabela mês a mês e gastos por categoria (com barra do teto).
+// Detalhes do período aberto: parcelas de dívidas, mês a mês e gastos por
+// categoria (com barra do teto).
 
 import { passouDoTeto, percentualDoTeto, type Resumo } from "@/domain/resumo";
 import { brlCentavos } from "@/presentation/format";
 
-export function ResumoPeriodo({ resumo }: { resumo: Resumo }) {
+export function ResumoPeriodo({ resumo, titulo }: { resumo: Resumo; titulo: string }) {
   return (
     <>
-      <div className="grid" style={{ marginBottom: 16 }}>
-        <div className="card stat"><small>Receitas</small><strong className="pos">{brlCentavos(resumo.receitas)}</strong></div>
-        <div className="card stat"><small>Despesas</small><strong>{brlCentavos(resumo.despesas)}</strong></div>
-        <div className="card stat">
-          <small>Saldo</small>
-          <strong className={resumo.saldo >= 0 ? "pos" : "neg"}>{brlCentavos(resumo.saldo)}</strong>
-        </div>
-        <div className="card stat"><small>Parcelas de dívidas</small><strong>{brlCentavos(resumo.parcelasDividas)}</strong></div>
-      </div>
+      <h2 className="secao">Detalhes: {titulo}</h2>
+      <p className="muted">Parcelas de dívidas no período: <strong>{brlCentavos(resumo.parcelasDividas)}</strong></p>
 
       {resumo.porMes.length > 1 && (
         <div className="card">

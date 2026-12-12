@@ -98,5 +98,23 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .bar.over > span { background: var(--bad); }
 .badge { font-size: .75rem; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
 .error { color: var(--bad); }
+h2.secao { margin-top: 8px; }
+
+/* ---------- Painel: filtros e cards de período ---------- */
+.filtros { margin-bottom: 16px; }
+.periodos { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin-bottom: 24px; }
+.periodo {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  background: var(--card); color: var(--ink); font-weight: 400;
+  border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+}
+.periodo:hover { border-color: var(--accent); }
+.periodo.ativo { border: 2px solid var(--accent); padding: 15px; box-shadow: 0 2px 10px rgb(0 0 0 / .06); }
+.periodo-nome { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.periodo-titulo { font-weight: 600; margin-bottom: 6px; }
+.periodo dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .9rem; }
+.periodo dt { color: var(--muted); }
+.periodo dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .periodos { grid-template-columns: 1fr; } }
 .center { max-width: 420px; margin: 10vh auto; padding: 0 16px; }
 .center form { display: flex; flex-direction: column; gap: 12px; }

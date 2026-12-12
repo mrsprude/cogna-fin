@@ -10,7 +10,16 @@ const VOLTA = 2 * Math.PI * R;
 
 /** Só o desenho do anel, com a porcentagem no meio. */
 /** `texto` troca a porcentagem do meio (ex.: "—" quando não há base para calcular). */
-export function AnelSvg({ fracao, rotulo, texto, className = "rosca" }: { fracao: number; rotulo: string; texto?: string; className?: string }) {
+type PropsSvg = {
+  fracao: number;
+  rotulo: string;
+  texto?: string;
+  className?: string;
+  /** "normal": cor do app (vermelho acima de 100%); "neutro": cinza, para algo encerrado. */
+  estilo?: "normal" | "neutro";
+};
+
+export function AnelSvg({ fracao, rotulo, texto, className = "rosca", estilo = "normal" }: PropsSvg) {
   const passou = fracao > 1;
   const preenchido = Math.min(1, Math.max(0, fracao)) * VOLTA;
   return (
@@ -21,7 +30,7 @@ export function AnelSvg({ fracao, rotulo, texto, className = "rosca" }: { fracao
         cy="70"
         r={R}
         fill="none"
-        stroke={passou ? "var(--bad)" : "var(--accent)"}
+        stroke={estilo === "neutro" ? "var(--muted)" : passou ? "var(--bad)" : "var(--accent)"}
         strokeWidth={14}
         strokeLinecap="round"
         strokeDasharray={`${preenchido} ${VOLTA}`}
@@ -32,12 +41,12 @@ export function AnelSvg({ fracao, rotulo, texto, className = "rosca" }: { fracao
   );
 }
 
-type Props = { titulo: string; fracao: number; legenda: React.ReactNode; alerta?: string };
+type Props = { titulo: string; fracao: number; legenda: React.ReactNode; alerta?: string; texto?: string };
 
-export function Anel({ titulo, fracao, legenda, alerta }: Props) {
+export function Anel({ titulo, fracao, legenda, alerta, texto }: Props) {
   return (
     <figure className="grafico" aria-label={titulo}>
-      <AnelSvg fracao={fracao} rotulo={titulo} />
+      <AnelSvg fracao={fracao} rotulo={titulo} texto={texto} />
       <figcaption>
         <strong className="grafico-titulo">{titulo}</strong>
         <div className="muted">{legenda}</div>

@@ -166,3 +166,20 @@ h2.secao { margin-top: 8px; }
   .lancamentos td { border: 0; padding: 2px 4px; }
   .lancamentos tr.editando { display: block; }
 }
+
+/* ---------- Metas ---------- */
+.meta { display: flex; gap: 20px; align-items: flex-start; }
+.meta.meta-done, .meta.meta-dropped { opacity: .75; }
+.anel-meta { width: 96px; height: 96px; flex: none; }
+.meta-corpo { flex: 1; min-width: 0; }
+.meta-topo { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.meta-titulo { font-size: 1.05rem; }
+.meta-info { font-size: .85rem; }
+.meta-valores { margin: 8px 0 0; }
+.meta-obs { margin: 6px 0 0; font-size: .9rem; }
+.meta-acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.meta-acoes button { padding: 6px 12px; font-size: .88rem; }
+.badge.status-done { color: var(--good); border-color: var(--good); }
+.badge.status-dropped { text-decoration: line-through; }
+.form-meta h2 { margin-bottom: 10px; }
+@media (max-width: 760px) { .meta { flex-direction: column; } }

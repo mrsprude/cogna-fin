@@ -7,7 +7,7 @@ import type { Centavos } from "./dinheiro";
 import type { Divida, NovaDivida, Renegociacao } from "./divida";
 import type { Convite, Membro } from "./espaco";
 import type { Ativo, NovoAtivo, NovoMovimento } from "./investimento";
-import type { NovoLancamento } from "./lancamento";
+import type { EdicaoLancamento, Lancamento, NovoLancamento } from "./lancamento";
 import type { PedidoResumo, Resumo } from "./resumo";
 
 export interface DividaRepository {
@@ -28,6 +28,10 @@ export interface CategoriaRepository {
 
 export interface LancamentoRepository {
   criar(espacoId: string, lancamento: NovoLancamento): Promise<void>;
+  /** Lançamentos com data entre inicio e fim (inclusive), do mais novo para o mais antigo. */
+  listar(inicio: string, fim: string): Promise<Lancamento[]>;
+  atualizar(id: string, edicao: EdicaoLancamento): Promise<void>;
+  remover(id: string): Promise<void>;
 }
 
 export interface EspacoRepository {

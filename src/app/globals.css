@@ -102,6 +102,7 @@ button {
 }
 button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 button:disabled { opacity: .5; cursor: default; }
+button.ghost.perigo { color: var(--bad); }
 
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
@@ -154,3 +155,14 @@ h2.secao { margin-top: 8px; }
 .legenda .marca { width: 12px; height: 12px; border-radius: 3px; }
 .legenda .valor, .legenda .pct { text-align: right; font-variant-numeric: tabular-nums; }
 .legenda .pct { color: var(--muted); }
+
+/* ---------- Lista de lançamentos ---------- */
+.lancamentos td.acoes { text-align: right; white-space: nowrap; }
+.lancamentos td.acoes button { padding: 5px 10px; font-size: .85rem; margin-left: 6px; }
+.lancamentos tr.editando td { background: var(--bg); }
+@media (max-width: 760px) {
+  .lancamentos thead { display: none; }
+  .lancamentos tr { display: grid; grid-template-columns: 1fr auto; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .lancamentos td { border: 0; padding: 2px 4px; }
+  .lancamentos tr.editando { display: block; }
+}

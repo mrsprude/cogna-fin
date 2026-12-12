@@ -36,3 +36,9 @@ export function usoDosTetos(categorias: ResumoCategoria[]): { gasto: Centavos; t
     teto: comTeto.reduce((s, c) => s + (c.teto ?? 0), 0),
   };
 }
+
+/** Quanto das receitas foi gasto (sem receitas e com despesas: conta como 100%+). */
+export function fracaoGasta(receitas: number, despesas: number): number {
+  if (receitas > 0) return despesas / receitas;
+  return despesas > 0 ? 2 : 0;
+}

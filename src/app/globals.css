@@ -127,6 +127,8 @@ h2.secao { margin-top: 8px; }
 .periodo.ativo { border: 2px solid var(--accent); padding: 15px; box-shadow: 0 2px 10px rgb(0 0 0 / .06); }
 .periodo-nome { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .periodo-titulo { font-weight: 600; margin-bottom: 6px; }
+.periodo-anel { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .8rem; }
+.anel-mini { width: 64px; height: 64px; flex: none; }
 .periodo dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .9rem; }
 .periodo dt { color: var(--muted); }
 .periodo dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }

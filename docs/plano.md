@@ -12,7 +12,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 5 | Painel de investimentos, versão manual | ✅ | Escopo confirmado: ativos, aportes, resgates, saldos, rendimento estimado; sem cotação automática, gráfico nem metas. Aportes não entram nas despesas. Tela `/investimentos` (80 testes TS). Validado em 2026-12-11 |
 | 6 | Teste do convite com o segundo usuário | ✅ | Validado em 2026-12-11: segundo usuário entrou pelo link com o mesmo email e vê os mesmos dados; email diferente recebe "Convite inválido" |
 | 7 | Deploy na Vercel | ✅ | No ar em https://cogna-fin.vercel.app (2026-12-12). Merge do PR #1 no `main`. Erro 502 no resumo corrigido removendo `SUPABASE_URL`/`SUPABASE_ANON_KEY` da Vercel (valor errado); a função Python usa as `NEXT_PUBLIC_` |
-| 8 | Novo layout | 🔄 | Menu lateral (barra no topo no celular); Painel com cards de mês, semestre e ano (clicar abre os detalhes); gráficos circulares em SVG próprio, sem biblioteca: rosca de gastos por categoria (Painel) e da carteira por tipo (Investimentos), anel de quanto já foi pago (Dívidas) e de tetos usados no mês (Categorias). Convidar fica sem gráfico. 90 testes TS. Falta validar no navegador |
+| 8 | Novo layout | 🔄 | Menu lateral (barra no topo no celular); Painel com cards de mês, semestre e ano, cada um com um anel de quanto das receitas já foi gasto (clicar abre os detalhes); gráficos circulares em SVG próprio, sem biblioteca: rosca de gastos por categoria (Painel) e da carteira por tipo (Investimentos), anel de quanto já foi pago (Dívidas) e de tetos usados no mês (Categorias). Convidar fica sem gráfico. 92 testes TS. Falta validar no navegador |
 
 ## Telas
 

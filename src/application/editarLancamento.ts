@@ -1,18 +1,14 @@
 // Caso de uso: corrigir uma receita ou despesa já lançada.
-// Mesmas regras do criar; quem pagou e a mesada não mudam.
+// Mesmas regras do criar; quem pagou não muda.
 
 import { z } from "zod";
 import type { LancamentoRepository } from "@/domain/repositorios";
-import { esquemaCriarLancamento } from "./criarLancamento";
+import { camposLancamento, semMesadaEmReceita } from "./criarLancamento";
 import { executar, falha, type Resultado, validar } from "./resultado";
 
-export const esquemaEditarLancamento = esquemaCriarLancamento.pick({
-  tipo: true,
-  valor: true,
-  data: true,
-  categoriaId: true,
-  descricao: true,
-});
+export const esquemaEditarLancamento = camposLancamento
+  .pick({ tipo: true, valor: true, data: true, categoriaId: true, mesadaId: true, descricao: true })
+  .transform(semMesadaEmReceita);
 
 export type EntradaEditarLancamento = z.input<typeof esquemaEditarLancamento>;
 

@@ -47,16 +47,19 @@ flowchart TB
   pages["src/app/**/page.tsx<br/>tela + regra + acesso ao banco<br/>tudo no mesmo arquivo"]
   lib["src/lib<br/>supabase/, format.ts, useHousehold.ts"]
   sql[("Funções SQL<br/>renegotiate_debt, create_household,<br/>accept_invite")]
-  py["api/summary.py<br/>HTTP + acesso ao banco"]
-  dom["backend/domain/resumo.py<br/>cálculo do resumo em centavos<br/>(testado em tests/)"]
+  py["api/summary.py<br/>handler HTTP fino"]
+  uc["backend/application/gerar_resumo.py<br/>caso de uso"]
+  dom["backend/domain/<br/>resumo.py (cálculo em centavos)<br/>repositorios.py (interface)"]
+  repo["backend/infrastructure/supabase_repo.py<br/>lê o Supabase com o token do usuário"]
 
   pages --> lib
   pages --> sql
-  py --> dom
+  py --> uc
+  uc --> dom
+  repo -->|"implementa"| dom
+  py -.->|"cria e injeta"| repo
 ```
 
-Fase A1 concluída: o cálculo do resumo já está no domínio Python. Ainda faltam o repositório
-e o caso de uso (A2) e deixar o handler fino (A3).
-
-As camadas ainda não existem. A refatoração é a etapa 3 do `docs/plano.md` e será feita aos poucos,
-sem mudar o comportamento do app.
+- **Python:** camadas prontas (fases A1 e A2). Falta validar na Vercel que `backend/` vai junto no deploy (A3).
+- **TypeScript:** camadas ainda não existem (fase B). A refatoração segue a etapa 3 do `docs/plano.md`,
+  aos poucos e sem mudar o comportamento do app.

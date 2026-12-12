@@ -38,5 +38,6 @@ flowchart TB
 
 ## Planejado
 
-- Pasta `backend/` com domínio, casos de uso e repositórios Python (ver `camadas.md`).
+- Validar na Vercel que a pasta `backend/` (domínio, caso de uso e repositório Python) vai junto
+  com a função `api/summary.py`.
 - Novas funções Python só se houver cálculo que valha a pena tirar do front.

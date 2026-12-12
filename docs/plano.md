@@ -7,7 +7,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 0 | Documentação viva (`CLAUDE.md`, `docs/`) | ✅ | Diagramas, BPMN e ADRs criados a partir do código e das migrations |
 | 1 | Diagnóstico do problema nº 1 (não passa do onboarding) | ✅ | Causa: usuário logado sem GRANT nas tabelas; o layout tratava o erro como "não é membro" e voltava ao onboarding |
 | 2 | Corrigir o nº 1 e validar no navegador | ✅ | Migration `003_permissoes.sql` rodada no Supabase + layout mostra o erro. Validado em 2026-12-11: espaço criado e Painel aberto |
-| 3 | Refatoração para Clean Architecture | 🔄 | Plano aprovado (fases A1–A3 Python, B1–B5 TypeScript). ✅ A1: cálculo do resumo em `backend/domain/resumo.py` + 15 testes. Próximo: A2 |
+| 3 | Refatoração para Clean Architecture | 🔄 | Plano aprovado (fases A1–A3 Python, B1–B5 TypeScript). ✅ A1: cálculo do resumo em `backend/domain/resumo.py`. ✅ A2: repositório Supabase + caso de uso `gerar_resumo`; 17 testes. Próximo: A3 (validar `backend/` no deploy da Vercel) |
 | 4 | Teto mensal por categoria (tela) | ⏳ | Campo `categories.monthly_budget` já existe |
 | 5 | Painel de investimentos, versão manual | ⏳ | Confirmar escopo antes; cotação automática só na fase 2 |
 | 6 | Teste do convite com o segundo usuário | ⏳ | Link copiado e enviado por WhatsApp |

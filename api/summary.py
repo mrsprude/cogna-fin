@@ -1,7 +1,11 @@
-"""Resumo financeiro (mês, semestre ou ano) calculado em Python.
+"""Resumo financeiro (mês, semestre ou ano) — handler HTTP da Vercel.
 
 GET /api/summary?period=month|semester|year&year=2026&month=12&semester=2
 Header: Authorization: Bearer <access_token do Supabase>
+
+Este arquivo só cuida do HTTP: lê a requisição, chama o caso de uso e devolve
+JSON. O cálculo fica em backend/domain/resumo.py e o acesso ao banco em
+backend/infrastructure/supabase_repo.py.
 
 A função repassa o token do usuário ao Supabase (PostgREST), então as regras de
 RLS continuam valendo: cada pessoa só enxerga os dados do próprio espaço.
@@ -13,9 +17,7 @@ import json
 import os
 import sys
 import urllib.error
-import urllib.request
 from datetime import date
-from decimal import Decimal
 from http.server import BaseHTTPRequestHandler
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -23,16 +25,9 @@ from urllib.parse import parse_qs, urlparse
 # Permite importar a pasta backend/ (na raiz do projeto) a partir de api/.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from backend.domain.resumo import (  # noqa: E402
-    Categoria,
-    LinhaFluxo,
-    Periodo,
-    Resumo,
-    calcular_periodo,
-    calcular_resumo,
-)
-
-PAGE = 1000
+from backend.application.gerar_resumo import gerar_resumo  # noqa: E402
+from backend.domain.resumo import Periodo, Resumo, calcular_periodo  # noqa: E402
+from backend.infrastructure.supabase_repo import SupabaseFluxoRepository  # noqa: E402
 
 
 def env(name: str) -> str:
@@ -53,41 +48,12 @@ def periodo_da_query(q: dict[str, list[str]]) -> Periodo:
     return calcular_periodo(tipo, ano, mes, semestre)
 
 
-def fetch_all(path: str, token: str) -> list[dict[str, Any]]:
-    base = env("SUPABASE_URL").rstrip("/")
-    key = env("SUPABASE_ANON_KEY")
-    rows, offset = [], 0
-    while True:
-        req = urllib.request.Request(
-            f"{base}/rest/v1/{path}",
-            headers={
-                "apikey": key,
-                "Authorization": f"Bearer {token}",
-                "Range-Unit": "items",
-                "Range": f"{offset}-{offset + PAGE - 1}",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            chunk = json.loads(resp.read(), parse_float=Decimal)
-        rows.extend(chunk)
-        if len(chunk) < PAGE:
-            return rows
-        offset += PAGE
-
-
-def centavos(valor: Decimal | int | float | None) -> int | None:
-    """Converte o valor do banco (reais, numeric(12,2)) para centavos."""
-    if valor is None:
-        return None
-    return int((Decimal(str(valor)) * 100).to_integral_value())
-
-
 def reais(valor: int) -> float:
     return valor / 100
 
 
 def resumo_para_json(r: Resumo) -> dict[str, Any]:
-    """Formato devolvido ao front (valores em reais), igual ao de antes."""
+    """Formato devolvido ao front (valores em reais)."""
     return {
         "period": r.periodo.tipo,
         "start": r.periodo.inicio.isoformat(),
@@ -115,31 +81,12 @@ def resumo_para_json(r: Resumo) -> dict[str, Any]:
 
 def build_summary(token: str, query: dict[str, list[str]]) -> dict[str, Any]:
     periodo = periodo_da_query(query)
-
-    flow = fetch_all(
-        "monthly_cashflow?select=month,type,category_id,debt_installment_id,amount"
-        f"&month=gte.{periodo.inicio.isoformat()}&month=lt.{periodo.fim.isoformat()}",
-        token,
-    )
-    linhas = [
-        LinhaFluxo(
-            mes=r["month"],
-            tipo=r["type"],
-            categoria_id=r["category_id"],
-            parcela_id=r["debt_installment_id"],
-            centavos=centavos(r["amount"]) or 0,
-        )
-        for r in flow
-    ]
-    categorias = {
-        c["id"]: Categoria(id=c["id"], nome=c["name"], teto_mensal_centavos=centavos(c.get("monthly_budget")))
-        for c in fetch_all("categories?select=id,name,color,monthly_budget", token)
-    }
-    return resumo_para_json(calcular_resumo(periodo, linhas, categorias))
+    repo = SupabaseFluxoRepository(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), token)
+    return resumo_para_json(gerar_resumo(repo, periodo))
 
 
 class handler(BaseHTTPRequestHandler):
-    def _send(self, status, body):
+    def _send(self, status: int, body: dict[str, Any]) -> None:
         data = json.dumps(body).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -147,7 +94,7 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         auth = self.headers.get("Authorization", "")
         if not auth.startswith("Bearer "):
             return self._send(401, {"error": "Não autenticado"})

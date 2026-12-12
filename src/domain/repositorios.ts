@@ -6,6 +6,7 @@ import type { Categoria, NovaCategoria } from "./categoria";
 import type { Divida, NovaDivida, Renegociacao } from "./divida";
 import type { Convite, Membro } from "./espaco";
 import type { NovoLancamento } from "./lancamento";
+import type { PedidoResumo, Resumo } from "./resumo";
 
 export interface DividaRepository {
   listar(): Promise<Divida[]>;
@@ -36,4 +37,9 @@ export interface EspacoRepository {
   listarConvites(): Promise<Convite[]>;
   criarConvite(espacoId: string, email: string): Promise<void>;
   revogarConvite(conviteId: string): Promise<void>;
+}
+
+export interface ResumoRepository {
+  /** Resumo do período, ou null se não há sessão (ainda carregando). */
+  buscar(pedido: PedidoResumo): Promise<Resumo | null>;
 }

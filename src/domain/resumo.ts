@@ -1,0 +1,29 @@
+// Resumo financeiro de um período, como a tela usa. O cálculo é feito pela
+// função Python (backend/domain/resumo.py); aqui só os tipos, em centavos.
+
+import type { Centavos } from "./dinheiro";
+
+export type TipoPeriodo = "month" | "semester" | "year";
+
+export type PedidoResumo = { tipo: TipoPeriodo; ano: number; mes: number; semestre: number };
+
+export type ResumoMes = { mes: string; rotulo: string; receitas: Centavos; despesas: Centavos; saldo: Centavos };
+export type ResumoCategoria = { nome: string; total: Centavos; teto: Centavos | null };
+
+export type Resumo = {
+  receitas: Centavos;
+  despesas: Centavos;
+  saldo: Centavos;
+  parcelasDividas: Centavos;
+  porMes: ResumoMes[];
+  porCategoria: ResumoCategoria[];
+};
+
+/** Porcentagem do teto já gasta, limitada a 100 (para a barra). */
+export function percentualDoTeto(c: ResumoCategoria): number {
+  return c.teto ? Math.min(100, (c.total / c.teto) * 100) : 0;
+}
+
+export function passouDoTeto(c: ResumoCategoria): boolean {
+  return c.teto !== null && c.teto > 0 && c.total > c.teto;
+}

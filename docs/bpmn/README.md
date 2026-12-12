@@ -119,6 +119,28 @@ flowchart TD
   t5 --> t6(["Teto salvo. O Painel compara<br/>gasto x teto x nº de meses"])
 ```
 
+## Metas do ano (tela Metas)
+
+Só existe na versão Mermaid por enquanto (sem arquivo `.bpmn`).
+
+```mermaid
+flowchart TD
+  m1([Quer acompanhar um objetivo do ano]) --> m2[Escolhe o ano e preenche: nome, tipo,<br/>valor alvo e prazo opcionais, observações]
+  m2 --> m3{Dados válidos?}
+  m3 -- não --> m4[Mostra o erro no formulário]
+  m3 -- sim --> m5[(insert goals<br/>RLS confere membro)]
+  m5 --> m6[Card da meta com anel de progresso]
+  m6 --> m7[De tempos em tempos informa<br/>quanto já juntou]
+  m7 --> m8[(update goals.current_amount)]
+  m8 --> m9{Chegou ao alvo?}
+  m9 -- não --> m6
+  m9 -- sim --> m10[Sugere concluir]
+  m10 --> m11[(update goals.status = done)]
+  m6 -. desistir .-> m12[(status = dropped<br/>sai do placar)]
+  m11 --> m13([Placar do ano: concluídas / total])
+  m12 --> m13
+```
+
 ## Mesada (planejado)
 
 ```mermaid

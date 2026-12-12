@@ -105,7 +105,9 @@ erDiagram
     text kind "savings | debt_payoff | spending_limit | investment | other"
     numeric target_amount
     numeric current_amount
+    date due_date
     text status "active | done | dropped"
+    text notes
   }
   INVESTMENTS {
     uuid id PK
@@ -147,4 +149,5 @@ erDiagram
 | `categories`, `transactions` | painel; `categories` também em categorias (teto mensal) |
 | `debts`, `debt_negotiations`, `debt_installments` | dívidas |
 | `investments`, `investment_entries` | investimentos (versão manual; `goal_id` ainda não usado) |
-| `allowances`, `goals` | nenhuma tela ainda (planejado) |
+| `goals` | tela Metas (`/metas`): progresso manual em `current_amount`; ligação automática com investimentos/dívidas planejada |
+| `allowances` | nenhuma tela ainda (planejado) |

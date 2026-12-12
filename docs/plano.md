@@ -6,7 +6,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 |---|-------|--------|-------------|
 | 0 | Documentação viva (`CLAUDE.md`, `docs/`) | ✅ | Diagramas, BPMN e ADRs criados a partir do código e das migrations |
 | 1 | Diagnóstico do problema nº 1 (não passa do onboarding) | ✅ | Causa: usuário logado sem GRANT nas tabelas; o layout tratava o erro como "não é membro" e voltava ao onboarding |
-| 2 | Corrigir o nº 1 e validar no navegador | 🔄 | Migration `003_permissoes.sql` + layout mostra o erro. Falta rodar a 003 no Supabase e validar. Pronto = criar conta, criar espaço e cair no Painel sem erro |
+| 2 | Corrigir o nº 1 e validar no navegador | ✅ | Migration `003_permissoes.sql` rodada no Supabase + layout mostra o erro. Validado em 2026-12-11: espaço criado e Painel aberto |
 | 3 | Plano da refatoração para Clean Architecture | ⏳ | Arquivo por arquivo, sem mudar comportamento |
 | 4 | Teto mensal por categoria (tela) | ⏳ | Campo `categories.monthly_budget` já existe |
 | 5 | Painel de investimentos, versão manual | ⏳ | Confirmar escopo antes; cotação automática só na fase 2 |
@@ -18,7 +18,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | Tela | Rota | Situação |
 |------|------|----------|
 | Login / criar conta | `/login` | existe |
-| Onboarding (criar espaço ou aceitar convite) | `/onboarding` | existe (com o problema nº 1) |
+| Onboarding (criar espaço ou aceitar convite) | `/onboarding` | existe (criar espaço validado; aceitar convite ainda não testado) |
 | Painel (resumo, lançamentos, categorias) | `/painel` | existe |
 | Dívidas e renegociação | `/dividas` | existe |
 | Convidar | `/convite` | existe |

@@ -1,19 +1,22 @@
 "use client";
 
-// Receitas e despesas do período aberto, com Editar e Remover em cada linha.
+// Receitas e despesas do período aberto, com filtro por categoria e tipo (e o
+// total do que está filtrado), e Editar e Remover em cada linha.
 // Parcelas de dívida não aparecem aqui: são controladas na tela Dívidas.
 
 import { useState } from "react";
 import type { EntradaEditarLancamento } from "@/application/editarLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria, TipoLancamento } from "@/domain/categoria";
-import type { Lancamento } from "@/domain/lancamento";
+import { type FiltroLancamentos, filtrarLancamentos, type Lancamento, SEM_FILTRO, totaisDosLancamentos } from "@/domain/lancamento";
 import type { Mesada } from "@/domain/mesada";
 import { brlCentavos, centavosParaTexto, dataBR } from "@/presentation/format";
 import { CampoMesada } from "./CampoMesada";
 
 type Props = {
   titulo: string;
+  /** Meses do período aberto (1, 6 ou 12), para mostrar o teto do período. */
+  mesesNoPeriodo: number;
   lancamentos: Lancamento[] | null;
   categorias: Categoria[];
   mesadas: Mesada[];
@@ -21,8 +24,11 @@ type Props = {
   onRemover: (id: string) => Promise<Resultado>;
 };
 
-export function ListaLancamentos({ titulo, lancamentos, categorias, mesadas, onEditar, onRemover }: Props) {
+export function ListaLancamentos({ titulo, mesesNoPeriodo, lancamentos, categorias, mesadas, onEditar, onRemover }: Props) {
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<FiltroLancamentos>(SEM_FILTRO);
+  const filtrando = filtro.categoria !== "todas" || filtro.tipo !== "todos";
+  const visiveis = lancamentos ? filtrarLancamentos(lancamentos, filtro) : null;
   const nomeCategoria = (id: string | null) => categorias.find((c) => c.id === id)?.nome ?? "Sem categoria";
   const nomeMesada = (id: string | null) => mesadas.find((m) => m.id === id)?.pessoa ?? null;
 
@@ -36,9 +42,21 @@ export function ListaLancamentos({ titulo, lancamentos, categorias, mesadas, onE
   return (
     <div className="card">
       <h2>Lançamentos: {titulo}</h2>
+      {lancamentos && lancamentos.length > 0 && (
+        <FiltroDaLista filtro={filtro} onMudar={setFiltro} categorias={categorias} />
+      )}
+      {filtrando && visiveis && (
+        <ResumoDoFiltro lista={visiveis} filtro={filtro} categorias={categorias} mesesNoPeriodo={mesesNoPeriodo} />
+      )}
       {lancamentos === null && <p className="muted">Carregando…</p>}
       {lancamentos?.length === 0 && <p className="muted">Nenhuma receita ou despesa lançada neste período.</p>}
-      {lancamentos && lancamentos.length > 0 && (
+      {lancamentos && lancamentos.length > 0 && visiveis?.length === 0 && (
+        <p className="muted">
+          Nenhum lançamento com esse filtro neste período.{" "}
+          <button type="button" className="link" onClick={() => setFiltro(SEM_FILTRO)}>Limpar filtro</button>
+        </p>
+      )}
+      {visiveis && visiveis.length > 0 && (
         <table className="lancamentos">
           <thead>
             <tr>
@@ -46,7 +64,7 @@ export function ListaLancamentos({ titulo, lancamentos, categorias, mesadas, onE
             </tr>
           </thead>
           <tbody>
-            {lancamentos.map((l) =>
+            {visiveis.map((l) =>
               editandoId === l.id ? (
                 <LinhaEdicao
                   key={l.id}
@@ -156,5 +174,66 @@ function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: 
         {erro && <p className="error" style={{ margin: "8px 0 0" }}>{erro}</p>}
       </td>
     </tr>
+  );
+}
+
+type PropsFiltro = { filtro: FiltroLancamentos; onMudar: (f: FiltroLancamentos) => void; categorias: Categoria[] };
+
+function FiltroDaLista({ filtro, onMudar, categorias }: PropsFiltro) {
+  const despesas = categorias.filter((c) => c.tipo === "expense");
+  const receitas = categorias.filter((c) => c.tipo === "income");
+  return (
+    <div className="row filtro-lista">
+      <label>
+        Categoria
+        <select value={filtro.categoria} onChange={(e) => onMudar({ ...filtro, categoria: e.target.value })}>
+          <option value="todas">Todas</option>
+          {despesas.length > 0 && (
+            <optgroup label="Despesas">
+              {despesas.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+            </optgroup>
+          )}
+          {receitas.length > 0 && (
+            <optgroup label="Receitas">
+              {receitas.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+            </optgroup>
+          )}
+          <option value="sem">Sem categoria</option>
+        </select>
+      </label>
+      <label>
+        Tipo
+        <select value={filtro.tipo} onChange={(e) => onMudar({ ...filtro, tipo: e.target.value as FiltroLancamentos["tipo"] })}>
+          <option value="todos">Todos</option>
+          <option value="expense">Despesas</option>
+          <option value="income">Receitas</option>
+        </select>
+      </label>
+      {(filtro.categoria !== "todas" || filtro.tipo !== "todos") && (
+        <button type="button" className="ghost" onClick={() => onMudar(SEM_FILTRO)}>Limpar filtro</button>
+      )}
+    </div>
+  );
+}
+
+type PropsResumo = { lista: Lancamento[]; filtro: FiltroLancamentos; categorias: Categoria[]; mesesNoPeriodo: number };
+
+/** "Mercado: 8 lançamentos · R$ 1.240,50 · teto do período: R$ 1.500,00" */
+function ResumoDoFiltro({ lista, filtro, categorias, mesesNoPeriodo }: PropsResumo) {
+  const t = totaisDosLancamentos(lista);
+  const categoria = categorias.find((c) => c.id === filtro.categoria);
+  const nome = filtro.categoria === "todas" ? "Total filtrado" : filtro.categoria === "sem" ? "Sem categoria" : (categoria?.nome ?? "Categoria");
+  const teto = categoria?.tetoMensal ? categoria.tetoMensal * mesesNoPeriodo : null;
+  return (
+    <p className="resumo-filtro">
+      <strong>{nome}:</strong> {t.quantidade} {t.quantidade === 1 ? "lançamento" : "lançamentos"}
+      {t.despesas > 0 && <> · despesas <strong>{brlCentavos(t.despesas)}</strong></>}
+      {t.receitas > 0 && <> · receitas <strong className="pos">{brlCentavos(t.receitas)}</strong></>}
+      {teto !== null && (
+        <span className={t.despesas > teto ? "neg" : "muted"}>
+          {" "}· teto do período: {brlCentavos(teto)}{t.despesas > teto ? " (passou)" : ""}
+        </span>
+      )}
+    </p>
   );
 }

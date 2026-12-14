@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { InstalarApp } from "./InstalarApp";
 
 const ITENS = [
   { href: "/painel", rotulo: "Painel" },
@@ -30,6 +31,7 @@ export function MenuLateral() {
           );
         })}
       </nav>
+      <InstalarApp />
       <form action="/auth/signout" method="post" className="sair">
         <button className="ghost" type="submit">Sair</button>
       </form>

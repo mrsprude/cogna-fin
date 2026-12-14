@@ -43,6 +43,7 @@ export default function PainelPage() {
       <FormLancamento categorias={categorias} mesadas={mesadas} usuarioId={usuarioId} onLancar={lancar} onCriarCategoria={novaCategoria} />
       <ListaLancamentos
         titulo={tituloDoPeriodo(pedido.tipo, pedido)}
+        mesesNoPeriodo={pedido.tipo === "year" ? 12 : pedido.tipo === "semester" ? 6 : 1}
         lancamentos={lancamentos}
         categorias={categorias}
         mesadas={mesadas}

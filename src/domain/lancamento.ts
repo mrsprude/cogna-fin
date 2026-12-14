@@ -28,3 +28,25 @@ export type Lancamento = {
 
 /** Campos que podem ser editados (quem pagou fica como está). */
 export type EdicaoLancamento = Pick<NovoLancamento, "tipo" | "valor" | "data" | "categoriaId" | "mesadaId" | "descricao">;
+
+/** Filtro da lista do Painel. categoria: "todas", "sem" (sem categoria) ou o id. */
+export type FiltroLancamentos = { categoria: string; tipo: TipoLancamento | "todos" };
+
+export const SEM_FILTRO: FiltroLancamentos = { categoria: "todas", tipo: "todos" };
+
+export function filtrarLancamentos(lista: Lancamento[], f: FiltroLancamentos): Lancamento[] {
+  return lista.filter(
+    (l) =>
+      (f.tipo === "todos" || l.tipo === f.tipo) &&
+      (f.categoria === "todas" || (f.categoria === "sem" ? l.categoriaId === null : l.categoriaId === f.categoria))
+  );
+}
+
+/** Totais de uma lista (receitas e despesas separadas, em centavos). */
+export function totaisDosLancamentos(lista: Lancamento[]): { quantidade: number; receitas: Centavos; despesas: Centavos } {
+  return {
+    quantidade: lista.length,
+    receitas: lista.filter((l) => l.tipo === "income").reduce((s, l) => s + l.valor, 0),
+    despesas: lista.filter((l) => l.tipo === "expense").reduce((s, l) => s + l.valor, 0),
+  };
+}

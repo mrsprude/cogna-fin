@@ -61,6 +61,8 @@ h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
 .sidebar nav a { padding: 9px 12px; border-radius: 8px; color: var(--ink); }
 .sidebar nav a:hover { background: var(--line); }
 .sidebar nav a.ativo { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.sidebar .instalar { margin-top: auto; width: 100%; }
+.sidebar .instalar + .sair { margin-top: 8px; }
 .sidebar .sair { margin-top: auto; }
 .sidebar .sair button { width: 100%; }
 .conteudo { padding: 28px 32px 48px; max-width: 1080px; width: 100%; }
@@ -74,6 +76,8 @@ h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
   .sidebar .brand { padding: 0 4px; }
   .sidebar nav { flex-direction: row; }
   .sidebar nav a { white-space: nowrap; padding: 6px 10px; }
+  .sidebar .instalar { margin-top: 0; margin-left: auto; width: auto; padding: 6px 10px; white-space: nowrap; }
+  .sidebar .instalar + .sair { margin-top: 0; margin-left: 0; }
   .sidebar .sair { margin-top: 0; margin-left: auto; }
   .sidebar .sair button { width: auto; padding: 6px 10px; }
   .conteudo { padding: 20px 16px 40px; }
@@ -190,3 +194,7 @@ h2.secao { margin-top: 8px; }
 .gastos-mesada { list-style: none; margin: 10px 0 0; padding: 0; font-size: .9rem; }
 .gastos-mesada li { display: grid; grid-template-columns: 6.5em 1fr auto; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .gastos-mesada .num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Filtro da lista de lançamentos ---------- */
+.filtro-lista { margin-bottom: 10px; }
+.resumo-filtro { margin: 0 0 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }

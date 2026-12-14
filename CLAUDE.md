@@ -49,6 +49,8 @@ Variáveis em `.env.local` (modelo em `.env.example`): `NEXT_PUBLIC_SUPABASE_URL
 - Sem `any`. Type hints em todo o Python.
 - Gráficos: componentes próprios em SVG (`src/presentation/graficos/`), sem biblioteca; cores em `--serie-N`
   no `globals.css` (paleta validada para daltonismo).
+- App instalável (PWA): `src/app/manifest.ts`, `public/sw.js` (não guarda dados) e ícones gerados por
+  `scripts/gerar_icones.py`.
 - Dinheiro em **centavos (inteiro)** no código; formatar em R$ só na tela.
   (Hoje o banco usa `numeric(12,2)` e o front usa `Number`: migrar aos poucos.)
 - Banco: toda mudança vira nova migration numerada em `supabase/migrations/` (`003_...`).

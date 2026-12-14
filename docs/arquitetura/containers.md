@@ -4,10 +4,10 @@
 
 ```mermaid
 flowchart TB
-  user["👤 Usuário<br/>(navegador)"]
+  user["👤 Usuário<br/>(navegador ou app instalado)"]
 
   subgraph vercel["Vercel (produção) / sua máquina (local)"]
-    next["Next.js + TypeScript<br/>src/app — telas e rotas<br/>src/middleware.ts — exige login"]
+    next["Next.js + TypeScript<br/>src/app — telas e rotas<br/>src/middleware.ts — exige login<br/>manifesto + sw.js — app instalável"]
     py["Função Python<br/>api/summary.py<br/>resumo mês/semestre/ano"]
   end
 
@@ -35,6 +35,8 @@ flowchart TB
   validado num deploy Preview); o `dev_api.py` não é usado.
 - **Segurança:** o Next.js e o Python usam só a *Publishable key*. Quem decide o que cada pessoa vê
   é a RLS (regras do banco que filtram linhas por usuário), usando o token de quem está logado.
+- **App instalável (PWA):** `manifest.webmanifest`, ícones em `public/` e `public/sw.js`, que não
+  guarda dados no aparelho (ver ADR 0004).
 - **Funções SQL chamadas via `rpc()`:** `create_household`, `accept_invite`, `renegotiate_debt`.
 
 ## Planejado

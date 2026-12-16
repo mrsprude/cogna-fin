@@ -1,13 +1,22 @@
+/* Paleta quente, cor de papel (inspirada no estilo do Sereno), com o verde do cogna-fin. */
 :root {
-  --bg: #faf8f5;
-  --card: #ffffff;
-  --ink: #1f2a2e;
-  --muted: #6b7a80;
-  --line: #e6e1d9;
+  --bg: #faf5ef;          /* fundo da página */
+  --card: #fffdfa;        /* cards */
+  --soft: #f3ebe1;        /* fundos suaves: hover, blocos de número, linha em edição */
+  --ink: #2a2420;         /* texto */
+  --muted: #7a6a5c;       /* texto secundário (contraste 4,8:1 ou mais) */
+  --line: #eadfd3;        /* bordas */
+  --line-strong: #dccdbd;
   --accent: #2f6f62;
   --accent-ink: #ffffff;
+  --accent-soft: #e3eee9; /* fundo do item ativo do menu e de destaques */
+  --hero: #e6efe3;        /* faixa de destaque (verde-sálvia) */
+  --hero-line: #d5e2d0;
+  --hero-ink: #4a6b50;
   --bad: #b3402a;
   --good: #2f6f62;
+  --sombra: 0 1px 2px rgb(60 40 20 / .04), 0 4px 16px rgb(60 40 20 / .04);
+  --raio: 16px;
   /* Cores dos gráficos (paleta validada para daltonismo; 0 = "Outros") */
   --serie-0: #a3a9ab;
   --serie-1: #257de0;
@@ -19,15 +28,22 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #14191b;
-    --card: #1c2326;
-    --ink: #e8eceb;
-    --muted: #93a19f;
-    --line: #2c3639;
+    --bg: #1f1b17;
+    --card: #2a2420;
+    --soft: #3a322b;
+    --ink: #f3ebe1;
+    --muted: #b5a595;
+    --line: #3a322b;
+    --line-strong: #4a3f36;
     --accent: #5bb5a2;
-    --accent-ink: #0f1a17;
+    --accent-ink: #12201c;
+    --accent-soft: #2c3b36;
+    --hero: #27342a;
+    --hero-line: #3a4d3d;
+    --hero-ink: #9dbba1;
     --bad: #e57a62;
     --good: #5bb5a2;
+    --sombra: 0 1px 2px rgb(0 0 0 / .2);
     --serie-0: #6b7578;
     --serie-1: #338ced;
     --serie-2: #e76624;
@@ -42,12 +58,17 @@ html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--fonte-texto), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 a { color: var(--accent); text-decoration: none; }
-h1 { font-size: 1.5rem; margin: 0 0 1rem; }
-h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+/* Títulos e números grandes na fonte serifada (Fraunces). */
+h1, h2, h3, .serif { font-family: var(--fonte-titulo), Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }
+h2 { font-size: 1.2rem; margin: 0 0 .75rem; }
+/* Rótulo pequeno em maiúsculas acima de um título. */
+.eyebrow { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .18em; color: var(--muted); margin-bottom: 4px; }
 
 /* ---------- Estrutura: menu lateral + conteúdo ---------- */
 .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }

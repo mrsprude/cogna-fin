@@ -71,37 +71,48 @@ h2 { font-size: 1.2rem; margin: 0 0 .75rem; }
 .eyebrow { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .18em; color: var(--muted); margin-bottom: 4px; }
 
 /* ---------- Estrutura: menu lateral + conteúdo ---------- */
-.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.app { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
 .sidebar {
-  position: sticky; top: 0; height: 100vh;
-  display: flex; flex-direction: column; gap: 16px;
-  padding: 20px 14px; background: var(--card); border-right: 1px solid var(--line);
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 18px;
+  padding: 22px 14px 18px; background: var(--bg); border-right: 1px solid var(--line);
 }
-.sidebar .brand { font-weight: 700; font-size: 1.15rem; padding: 0 10px; }
-.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
-.sidebar nav a { padding: 9px 12px; border-radius: 8px; color: var(--ink); }
-.sidebar nav a:hover { background: var(--line); }
-.sidebar nav a.ativo { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.sidebar .instalar { margin-top: auto; width: 100%; }
-.sidebar .instalar + .sair { margin-top: 8px; }
-.sidebar .sair { margin-top: auto; }
-.sidebar .sair button { width: 100%; }
-.conteudo { padding: 28px 32px 48px; max-width: 1080px; width: 100%; }
+.marca-app { display: flex; align-items: center; gap: 12px; padding: 4px 8px 8px; color: var(--ink); }
+.marca-logo {
+  display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; letter-spacing: -.02em;
+}
+.marca-textos { display: flex; flex-direction: column; line-height: 1.2; }
+.marca-nome { font-family: var(--fonte-titulo), Georgia, serif; font-size: 1.15rem; font-weight: 600; }
+.marca-sub { font-size: .75rem; color: var(--muted); }
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.sidebar nav a {
+  display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px;
+  color: var(--ink); font-size: .95rem; transition: background-color .15s, color .15s;
+}
+.sidebar nav a .icone { color: color-mix(in srgb, var(--accent) 75%, var(--muted)); flex: none; }
+.sidebar nav a:hover { background: var(--soft); }
+.sidebar nav a.ativo { background: var(--accent-soft); font-weight: 600; }
+.sidebar nav a.ativo .icone { color: var(--accent); }
+.sidebar-rodape { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sidebar-rodape button { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.conteudo { padding: 36px 40px 56px; max-width: 1120px; width: 100%; }
 
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; }
   .sidebar {
-    height: auto; z-index: 10; flex-direction: row; align-items: center; gap: 8px;
-    padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto;
+    position: sticky; height: auto; z-index: 10; flex-direction: row; align-items: center; gap: 8px;
+    padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto;
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
   }
-  .sidebar .brand { padding: 0 4px; }
-  .sidebar nav { flex-direction: row; }
-  .sidebar nav a { white-space: nowrap; padding: 6px 10px; }
-  .sidebar .instalar { margin-top: 0; margin-left: auto; width: auto; padding: 6px 10px; white-space: nowrap; }
-  .sidebar .instalar + .sair { margin-top: 0; margin-left: 0; }
-  .sidebar .sair { margin-top: 0; margin-left: auto; }
-  .sidebar .sair button { width: auto; padding: 6px 10px; }
-  .conteudo { padding: 20px 16px 40px; }
+  .marca-app { padding: 0 4px 0 0; }
+  .marca-logo { width: 34px; height: 34px; border-radius: 10px; font-size: .85rem; }
+  .marca-textos { display: none; }
+  .sidebar nav { flex-direction: row; flex: none; }
+  .sidebar nav a { white-space: nowrap; padding: 7px 10px; gap: 6px; font-size: .9rem; }
+  .sidebar-rodape { flex-direction: row; padding-top: 0; border-top: 0; margin-left: auto; }
+  .sidebar-rodape button { width: auto; padding: 6px 10px; white-space: nowrap; }
+  .conteudo { padding: 22px 16px 44px; }
 }
 
 .card {

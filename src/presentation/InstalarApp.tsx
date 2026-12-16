@@ -5,6 +5,7 @@
 // pelo Safari: Compartilhar → Adicionar à Tela de Início.
 
 import { useEffect, useState } from "react";
+import { Icone } from "./Icone";
 
 /** Evento que o Chrome/Edge disparam quando o site pode ser instalado. */
 type EventoInstalacao = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
@@ -40,7 +41,8 @@ export function InstalarApp() {
 
   return (
     <button type="button" className="ghost instalar" onClick={instalar}>
-      ⬇ Instalar app
+      <Icone nome="instalar" tamanho={16} />
+      Instalar app
     </button>
   );
 }

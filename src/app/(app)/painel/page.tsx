@@ -16,6 +16,7 @@ import { FormLancamento } from "@/presentation/painel/FormLancamento";
 import { ListaLancamentos } from "@/presentation/painel/ListaLancamentos";
 import { ResumoPeriodo } from "@/presentation/painel/ResumoPeriodo";
 import { type RepositoriosPainel, usePainel } from "@/presentation/painel/usePainel";
+import { MESES_POR_EXTENSO } from "@/presentation/format";
 import { useEspaco } from "@/presentation/useEspaco";
 
 export default function PainelPage() {
@@ -35,10 +36,18 @@ export default function PainelPage() {
 
   return (
     <>
-      <h1>Painel</h1>
-      <FiltroPeriodo pedido={pedido} onMudar={setPedido} />
+      <header className="cabecalho">
+        <div>
+          <span className="eyebrow">Painel</span>
+          <h1>Finanças de {MESES_POR_EXTENSO[pedido.mes - 1]} de {pedido.ano}</h1>
+        </div>
+        <FiltroPeriodo pedido={pedido} onMudar={setPedido} />
+      </header>
       {erro && <p className="error">{erro}</p>}
-      <CardsPeriodo pedido={pedido} resumos={resumos} onEscolher={(tipo) => setPedido({ ...pedido, tipo })} />
+      <section className="destaque" aria-label="Resumo por período">
+        <span className="eyebrow destaque-rotulo">Resumo do período · clique num card para ver os detalhes</span>
+        <CardsPeriodo pedido={pedido} resumos={resumos} onEscolher={(tipo) => setPedido({ ...pedido, tipo })} />
+      </section>
       {resumo && <ResumoPeriodo resumo={resumo} titulo={tituloDoPeriodo(pedido.tipo, pedido)} />}
       <FormLancamento categorias={categorias} mesadas={mesadas} usuarioId={usuarioId} onLancar={lancar} onCriarCategoria={novaCategoria} />
       <ListaLancamentos

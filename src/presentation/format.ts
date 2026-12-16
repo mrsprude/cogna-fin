@@ -6,6 +6,12 @@ export const MESES = [
   "Jul", "Ago", "Set", "Out", "Nov", "Dez",
 ];
 
+/** Nomes completos dos meses, para títulos ("dezembro"). */
+export const MESES_POR_EXTENSO = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+];
+
 export const dataBR = (iso: string) => {
   const [y, m, d] = iso.split("-");
   return `${d}/${m}/${y}`;

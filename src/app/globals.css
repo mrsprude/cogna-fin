@@ -172,9 +172,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .error { color: var(--bad); }
 h2.secao { margin-top: 8px; }
 
-/* ---------- Painel: filtros e cards de período ---------- */
+/* ---------- Painel: cabeçalho, faixa de destaque e cards de período ---------- */
 .filtros { margin-bottom: 16px; }
-.periodos { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin-bottom: 24px; }
+.cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.cabecalho h1 { margin: 0; font-size: 2.25rem; }
+.cabecalho .filtros { margin-bottom: 0; }
+.destaque {
+  background: var(--hero); border: 1px solid var(--hero-line); border-radius: 24px;
+  padding: 22px; margin-bottom: 24px;
+}
+.destaque-rotulo { color: var(--hero-ink); margin-bottom: 14px; }
+.destaque .periodos { margin-bottom: 0; }
+.periodos { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin-bottom: 24px; }
 .periodo {
   display: flex; flex-direction: column; gap: 4px; text-align: left;
   background: var(--card); color: var(--ink); font-weight: 400;
@@ -189,7 +198,11 @@ h2.secao { margin-top: 8px; }
 .periodo dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .9rem; }
 .periodo dt { color: var(--muted); }
 .periodo dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-@media (max-width: 760px) { .periodos { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .periodos { grid-template-columns: 1fr; }
+  .cabecalho h1 { font-size: 1.7rem; }
+  .destaque { padding: 14px; border-radius: 20px; }
+}
 .center { max-width: 420px; margin: 10vh auto; padding: 0 16px; }
 .center form { display: flex; flex-direction: column; gap: 12px; }
 

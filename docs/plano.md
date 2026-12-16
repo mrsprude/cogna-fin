@@ -19,7 +19,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 12 | Editar e remover dívidas | ✅ | No card de cada dívida: Editar (credor, descrição, valor original; parcelas não mudam), Remover (apaga renegociações e parcelas; avisa se havia parcelas pagas, que saem das despesas do Painel), Desfazer renegociação (dívida volta a "em aberto") e desmarcar parcela paga (quitada volta a renegociada). Sem migration. 4 casos de uso; 135 testes TS. Validado em 2026-12-12 |
 | 13 | Filtro na lista de lançamentos | ✅ | No Painel, filtro por categoria (ou sem categoria) e por tipo na lista do período aberto, com o total filtrado e o teto do período. Cards e gráfico não mudam. 140 testes TS. Validado em 2026-12-14 |
 | 14 | App instalável (PWA) | ✅ | Manifesto, ícones (`scripts/gerar_icones.py`), service worker que não guarda dados, botão "Instalar app" no menu; `middleware.ts` libera `manifest.webmanifest` e `sw.js`. ADR 0004. Instalação validada no computador e no celular (site oficial) em 2026-12-14 |
-| 15 | Novo estilo visual (inspirado no Sereno) | 🔄 | Paleta quente cor de papel com o verde do cogna-fin, fontes Inter e Fraunces, cards e botões arredondados, campos com foco suave, menu com logo e ícones SVG, Painel com rótulo e faixa de destaque, movimento leve. Sem dependências novas. ADR 0005. Falta validar no navegador |
+| 15 | Novo estilo visual (inspirado no Sereno) | ✅ | Paleta quente cor de papel com o verde do cogna-fin, fontes Inter e Fraunces, cards e botões arredondados, campos com foco suave, menu com logo e ícones SVG, Painel com rótulo e faixa de destaque, movimento leve. Sem dependências novas. ADR 0005. Validado no navegador em 2026-12-16 |
 
 ## Telas
 

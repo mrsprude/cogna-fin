@@ -47,6 +47,8 @@ Variáveis em `.env.local` (modelo em `.env.example`): `NEXT_PUBLIC_SUPABASE_URL
   `backend/infrastructure`, `tests/`. O caso de uso recebe o repositório por parâmetro.
 - SOLID com bom senso: nada de abstração que não resolve um problema real.
 - Sem `any`. Type hints em todo o Python.
+- Estilo: CSS próprio em `globals.css` (sem Tailwind), tokens de cor em `:root`, fontes Inter e Fraunces
+  (`next/font`), ícones SVG em `src/presentation/Icone.tsx` (ver ADR 0005).
 - Gráficos: componentes próprios em SVG (`src/presentation/graficos/`), sem biblioteca; cores em `--serie-N`
   no `globals.css` (paleta validada para daltonismo).
 - App instalável (PWA): `src/app/manifest.ts`, `public/sw.js` (não guarda dados) e ícones gerados por

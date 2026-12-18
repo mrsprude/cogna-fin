@@ -21,6 +21,7 @@ Legenda: ✅ concluído · 🔄 em andamento · ⏳ pendente
 | 14 | App instalável (PWA) | ✅ | Manifesto, ícones (`scripts/gerar_icones.py`), service worker que não guarda dados, botão "Instalar app" no menu; `middleware.ts` libera `manifest.webmanifest` e `sw.js`. ADR 0004. Instalação validada no computador e no celular (site oficial) em 2026-12-14 |
 | 15 | Novo estilo visual (inspirado no Sereno) | ✅ | Paleta quente cor de papel com o verde do cogna-fin, fontes Inter e Fraunces, cards e botões arredondados, campos com foco suave, menu com logo e ícones SVG, Painel com rótulo e faixa de destaque, movimento leve. Sem dependências novas. ADR 0005. Validado no navegador em 2026-12-16 |
 | 16 | Entrada na renegociação de dívida | ✅ | Opção "Entrada + parcelas": a entrada tem valor e data próprios (parcela de número 0) e só o restante é dividido. Migration `004_entrada_na_renegociacao.sql`, testada num Postgres temporário. Rodada no Supabase e validada no navegador em 2026-12-18 |
+| 17 | Situação das despesas e contas a pagar | 🔄 | Cada despesa é "A pagar", "Agendada" ou "Paga" (data futura sugere "A pagar"); etiqueta, filtro e "Marcar como paga" na lista; quadro "Contas a pagar" no topo do Painel com vencidas, a conferir e próximos 7 dias, de qualquer mês. Os totais continuam somando tudo. Parcelas de dívida ficam na tela Dívidas. Migration `005_situacao_do_lancamento.sql`, testada num Postgres temporário. Falta rodar no Supabase e validar no navegador |
 
 ## Telas
 

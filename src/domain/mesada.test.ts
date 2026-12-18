@@ -12,6 +12,7 @@ const gasto = (valor: number, mesadaId: string | null, tipo: "expense" | "income
   mesadaId,
   descricao: null,
   pagoPor: null,
+  situacao: "paid",
 });
 
 describe("situacaoDaMesada", () => {

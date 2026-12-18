@@ -1,17 +1,21 @@
 "use client";
 
-// Receitas e despesas do período aberto, com filtro por categoria e tipo (e o
-// total do que está filtrado), e Editar e Remover em cada linha.
+// Receitas e despesas do período aberto, com filtro por categoria, tipo e
+// situação (e o total do que está filtrado), e Marcar como paga, Editar e
+// Remover em cada linha.
 // Parcelas de dívida não aparecem aqui: são controladas na tela Dívidas.
 
 import { useState } from "react";
 import type { EntradaEditarLancamento } from "@/application/editarLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria, TipoLancamento } from "@/domain/categoria";
-import { type FiltroLancamentos, filtrarLancamentos, type Lancamento, SEM_FILTRO, totaisDosLancamentos } from "@/domain/lancamento";
+import { type FiltroLancamentos, filtrarLancamentos, type Lancamento, SEM_FILTRO, type SituacaoLancamento, temFiltro, totaisDosLancamentos } from "@/domain/lancamento";
 import type { Mesada } from "@/domain/mesada";
 import { brlCentavos, centavosParaTexto, dataBR } from "@/presentation/format";
 import { CampoMesada } from "./CampoMesada";
+import { CampoSituacao } from "./CampoSituacao";
+import { EtiquetaSituacao } from "./EtiquetaSituacao";
+import { SITUACOES } from "./situacao";
 
 type Props = {
   titulo: string;
@@ -22,12 +26,13 @@ type Props = {
   mesadas: Mesada[];
   onEditar: (id: string, entrada: EntradaEditarLancamento) => Promise<Resultado>;
   onRemover: (id: string) => Promise<Resultado>;
+  onPagar: (l: Lancamento) => Promise<Resultado>;
 };
 
-export function ListaLancamentos({ titulo, mesesNoPeriodo, lancamentos, categorias, mesadas, onEditar, onRemover }: Props) {
+export function ListaLancamentos({ titulo, mesesNoPeriodo, lancamentos, categorias, mesadas, onEditar, onRemover, onPagar }: Props) {
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<FiltroLancamentos>(SEM_FILTRO);
-  const filtrando = filtro.categoria !== "todas" || filtro.tipo !== "todos";
+  const filtrando = temFiltro(filtro);
   const visiveis = lancamentos ? filtrarLancamentos(lancamentos, filtro) : null;
   const nomeCategoria = (id: string | null) => categorias.find((c) => c.id === id)?.nome ?? "Sem categoria";
   const nomeMesada = (id: string | null) => mesadas.find((m) => m.id === id)?.pessoa ?? null;
@@ -85,12 +90,17 @@ export function ListaLancamentos({ titulo, mesesNoPeriodo, lancamentos, categori
                     {nomeCategoria(l.categoriaId)}
                     {nomeMesada(l.mesadaId) && <div className="muted" style={{ fontSize: ".8rem" }}>mesada de {nomeMesada(l.mesadaId)}</div>}
                   </td>
-                  <td>{l.descricao ?? <span className="muted">—</span>}</td>
+                  <td>{l.descricao ?? <span className="muted">—</span>} <EtiquetaSituacao lancamento={l} /></td>
                   <td className={`num ${l.tipo === "income" ? "pos" : ""}`}>
                     {l.tipo === "income" ? "+ " : "− "}
                     {brlCentavos(l.valor)}
                   </td>
                   <td className="acoes">
+                    {l.tipo === "expense" && l.situacao !== "paid" && (
+                      <button type="button" className="ghost" onClick={() => onPagar(l)} disabled={editandoId !== null}>
+                        Marcar como paga
+                      </button>
+                    )}
                     <button type="button" className="ghost" onClick={() => setEditandoId(l.id)} disabled={editandoId !== null}>
                       Editar
                     </button>
@@ -123,6 +133,7 @@ function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: 
   const [catId, setCatId] = useState(lancamento.categoriaId ?? "");
   const [desc, setDesc] = useState(lancamento.descricao ?? "");
   const [mesadaId, setMesadaId] = useState(lancamento.mesadaId ?? "");
+  const [situacao, setSituacao] = useState<SituacaoLancamento>(lancamento.situacao);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
@@ -130,7 +141,7 @@ function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: 
     e.preventDefault();
     setSalvando(true);
     setErro(null);
-    const r = await onSalvar({ tipo, valor, data: dia, categoriaId: catId, mesadaId, descricao: desc });
+    const r = await onSalvar({ tipo, valor, data: dia, categoriaId: catId, mesadaId, descricao: desc, situacao });
     setSalvando(false);
     if (!r.ok) setErro(r.erro);
   }
@@ -163,6 +174,7 @@ function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: 
               ))}
             </select>
           </label>
+          {tipo === "expense" && <CampoSituacao valor={situacao} onMudar={setSituacao} />}
           {tipo === "expense" && <CampoMesada mesadas={mesadas} valor={mesadaId} onMudar={setMesadaId} />}
           <label style={{ flex: 1, minWidth: 140 }}>
             Descrição
@@ -209,7 +221,14 @@ function FiltroDaLista({ filtro, onMudar, categorias }: PropsFiltro) {
           <option value="income">Receitas</option>
         </select>
       </label>
-      {(filtro.categoria !== "todas" || filtro.tipo !== "todos") && (
+      <label>
+        Situação
+        <select value={filtro.situacao} onChange={(e) => onMudar({ ...filtro, situacao: e.target.value as FiltroLancamentos["situacao"] })}>
+          <option value="todas">Todas</option>
+          {SITUACOES.map((s) => <option key={s.valor} value={s.valor}>{s.rotulo}</option>)}
+        </select>
+      </label>
+      {temFiltro(filtro) && (
         <button type="button" className="ghost" onClick={() => onMudar(SEM_FILTRO)}>Limpar filtro</button>
       )}
     </div>

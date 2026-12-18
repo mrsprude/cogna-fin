@@ -1,13 +1,16 @@
 // Caso de uso: lançar uma receita ou despesa avulsa.
 
 import { z } from "zod";
+import type { SituacaoLancamento } from "@/domain/lancamento";
 import type { LancamentoRepository } from "@/domain/repositorios";
 import { dataISO, textoOpcional, tipoLancamento, valorEmReais } from "./campos";
 import { executar, type Resultado, validar } from "./resultado";
 
-/** Receita não sai de mesada: se o tipo for receita, a mesada é ignorada. */
-export const semMesadaEmReceita = <T extends { tipo: "expense" | "income"; mesadaId: string | null }>(l: T): T =>
-  l.tipo === "income" ? { ...l, mesadaId: null } : l;
+type ComCamposDeDespesa = { tipo: "expense" | "income"; mesadaId: string | null; situacao: SituacaoLancamento };
+
+/** Receita não sai de mesada nem fica "a pagar": nela, esses campos são ignorados. */
+export const semCamposDeDespesaEmReceita = <T extends ComCamposDeDespesa>(l: T): T =>
+  l.tipo === "income" ? { ...l, mesadaId: null, situacao: "paid" } : l;
 
 export const camposLancamento = z.object({
   tipo: tipoLancamento,
@@ -19,9 +22,10 @@ export const camposLancamento = z.object({
   mesadaId: textoOpcional,
   pagoPor: textoOpcional,
   descricao: textoOpcional,
+  situacao: z.enum(["pending", "scheduled", "paid"], { message: "Situação inválida." }),
 });
 
-export const esquemaCriarLancamento = camposLancamento.transform(semMesadaEmReceita);
+export const esquemaCriarLancamento = camposLancamento.transform(semCamposDeDespesaEmReceita);
 
 export type EntradaCriarLancamento = z.input<typeof esquemaCriarLancamento>;
 

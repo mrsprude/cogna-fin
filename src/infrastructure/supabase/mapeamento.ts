@@ -6,7 +6,7 @@ import { centavosParaReais, reaisParaCentavos } from "@/domain/dinheiro";
 import type { Divida, ModoRenegociacao, Negociacao, Parcela, StatusDivida } from "@/domain/divida";
 import type { Convite, Membro, Papel, StatusConvite } from "@/domain/espaco";
 import type { Ativo, Movimento, TipoAtivo, TipoMovimento } from "@/domain/investimento";
-import type { EdicaoLancamento, Lancamento, NovoLancamento } from "@/domain/lancamento";
+import type { EdicaoLancamento, Lancamento, NovoLancamento, SituacaoLancamento } from "@/domain/lancamento";
 import type { Mesada } from "@/domain/mesada";
 import type { EdicaoMeta, Meta, NovaMeta, StatusMeta, TipoMeta } from "@/domain/meta";
 
@@ -109,6 +109,7 @@ export function lancamentoParaBanco(espacoId: string, n: NovoLancamento) {
     allowance_id: n.mesadaId,
     paid_by: n.pagoPor,
     description: n.descricao,
+    payment_status: n.situacao,
   };
 }
 
@@ -121,6 +122,7 @@ export type LinhaLancamento = {
   allowance_id: string | null;
   description: string | null;
   paid_by: string | null;
+  payment_status: SituacaoLancamento;
 };
 
 export function lancamentoDoBanco(l: LinhaLancamento): Lancamento {
@@ -133,6 +135,7 @@ export function lancamentoDoBanco(l: LinhaLancamento): Lancamento {
     mesadaId: l.allowance_id,
     descricao: l.description,
     pagoPor: l.paid_by,
+    situacao: l.payment_status,
   };
 }
 
@@ -144,6 +147,7 @@ export function edicaoParaBanco(e: EdicaoLancamento) {
     category_id: e.categoriaId,
     allowance_id: e.mesadaId,
     description: e.descricao,
+    payment_status: e.situacao,
   };
 }
 

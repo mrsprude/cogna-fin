@@ -3,12 +3,12 @@
 
 import { z } from "zod";
 import type { LancamentoRepository } from "@/domain/repositorios";
-import { camposLancamento, semMesadaEmReceita } from "./criarLancamento";
+import { camposLancamento, semCamposDeDespesaEmReceita } from "./criarLancamento";
 import { executar, falha, type Resultado, validar } from "./resultado";
 
 export const esquemaEditarLancamento = camposLancamento
-  .pick({ tipo: true, valor: true, data: true, categoriaId: true, mesadaId: true, descricao: true })
-  .transform(semMesadaEmReceita);
+  .pick({ tipo: true, valor: true, data: true, categoriaId: true, mesadaId: true, descricao: true, situacao: true })
+  .transform(semCamposDeDespesaEmReceita);
 
 export type EntradaEditarLancamento = z.input<typeof esquemaEditarLancamento>;
 

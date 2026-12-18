@@ -236,6 +236,20 @@ h2.secao { margin-top: 8px; }
   .lancamentos tr.editando { display: block; }
 }
 
+/* ---------- Contas a pagar (aviso no topo do Painel) ---------- */
+.badge.vencida { color: var(--bad); border-color: var(--bad); }
+.contas-a-pagar.com-atraso { border-color: var(--bad); }
+.contas { list-style: none; margin: 10px 0 0; padding: 0; }
+.contas li { display: grid; grid-template-columns: 6.5em 1fr auto auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.contas li:last-child { border-bottom: 0; }
+.contas .num { font-variant-numeric: tabular-nums; }
+.contas button { padding: 5px 10px; font-size: .85rem; }
+.contas-a-pagar summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
+@media (max-width: 760px) {
+  .contas li { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .lancamentos td.acoes { grid-column: 1 / -1; white-space: normal; }
+}
+
 /* ---------- Metas ---------- */
 .meta { display: flex; gap: 20px; align-items: flex-start; }
 .meta.meta-done, .meta.meta-dropped { opacity: .75; }

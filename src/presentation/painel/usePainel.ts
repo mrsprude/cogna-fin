@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { criarCategoria, type EntradaCriarCategoria } from "@/application/criarCategoria";
 import { criarLancamento, type EntradaCriarLancamento } from "@/application/criarLancamento";
 import { editarLancamento, type EntradaEditarLancamento } from "@/application/editarLancamento";
+import { mudarSituacaoLancamento } from "@/application/mudarSituacaoLancamento";
 import { removerLancamento } from "@/application/removerLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria } from "@/domain/categoria";
@@ -38,6 +39,7 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
   const [resumos, setResumos] = useState<Resumos>(VAZIO);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [lancamentos, setLancamentos] = useState<Lancamento[] | null>(null);
+  const [contas, setContas] = useState<Lancamento[]>([]); // despesas em aberto, de qualquer mês
   const [mesadas, setMesadas] = useState<Mesada[]>([]);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -64,6 +66,14 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
     }
   }, [repos, pedido]);
 
+  const carregarContas = useCallback(async () => {
+    try {
+      setContas(await repos.lancamentos.listarEmAberto());
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Erro ao carregar as contas a pagar");
+    }
+  }, [repos]);
+
   useEffect(() => {
     repos.mesadas.listar().then(setMesadas).catch(() => setMesadas([]));
   }, [repos]);
@@ -83,6 +93,9 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
     carregarLancamentos();
   }, [carregarLancamentos]);
   useEffect(() => {
+    carregarContas();
+  }, [carregarContas]);
+  useEffect(() => {
     carregarCategorias();
   }, [carregarCategorias]);
 
@@ -91,30 +104,42 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
       if (!espacoId) return { ok: false, erro: "Espaço ainda carregando. Tente de novo." };
       const r = await criarLancamento(repos.lancamentos, espacoId, entrada);
       if (!r.ok) setErro(r.erro);
-      else await Promise.all([carregarResumo(), carregarLancamentos()]);
+      else await Promise.all([carregarResumo(), carregarLancamentos(), carregarContas()]);
       return r;
     },
-    [repos, espacoId, carregarResumo, carregarLancamentos]
+    [repos, espacoId, carregarResumo, carregarLancamentos, carregarContas]
   );
 
   // Editar: o erro de validação aparece na própria linha (o formulário continua aberto).
   const editar = useCallback(
     async (id: string, entrada: EntradaEditarLancamento): Promise<Resultado> => {
       const r = await editarLancamento(repos.lancamentos, id, entrada);
-      if (r.ok) await Promise.all([carregarResumo(), carregarLancamentos()]);
+      if (r.ok) await Promise.all([carregarResumo(), carregarLancamentos(), carregarContas()]);
       return r;
     },
-    [repos, carregarResumo, carregarLancamentos]
+    [repos, carregarResumo, carregarLancamentos, carregarContas]
   );
 
   const remover = useCallback(
     async (id: string): Promise<Resultado> => {
       const r = await removerLancamento(repos.lancamentos, id);
       if (!r.ok) setErro(r.erro);
-      else await Promise.all([carregarResumo(), carregarLancamentos()]);
+      else await Promise.all([carregarResumo(), carregarLancamentos(), carregarContas()]);
       return r;
     },
-    [repos, carregarResumo, carregarLancamentos]
+    [repos, carregarResumo, carregarLancamentos, carregarContas]
+  );
+
+  // A situação não muda os totais, então o resumo não é recarregado.
+  const pagar = useCallback(
+    async (l: Lancamento): Promise<Resultado> => {
+      setErro(null);
+      const r = await mudarSituacaoLancamento(repos.lancamentos, l, "paid");
+      if (!r.ok) setErro(r.erro);
+      else await Promise.all([carregarLancamentos(), carregarContas()]);
+      return r;
+    },
+    [repos, carregarLancamentos, carregarContas]
   );
 
   const novaCategoria = useCallback(
@@ -128,5 +153,5 @@ export function usePainel(repos: RepositoriosPainel, espacoId: string | null) {
     [repos, espacoId, carregarCategorias]
   );
 
-  return { pedido, setPedido, resumos, resumo: resumos[pedido.tipo], categorias, mesadas, lancamentos, erro, lancar, novaCategoria, editar, remover };
+  return { pedido, setPedido, resumos, resumo: resumos[pedido.tipo], categorias, mesadas, lancamentos, contas, erro, lancar, novaCategoria, editar, remover, pagar };
 }

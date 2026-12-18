@@ -56,14 +56,16 @@ flowchart TD
 ```mermaid
 flowchart TD
   r1([Dívida em aberto]) --> r2[Registrar renegociação]
-  r2 --> r3{À vista ou parcelada?}
+  r2 --> r3{À vista, parcelada ou<br/>entrada + parcelas?}
   r3 -- à vista --> r4[Valor final + data<br/>1 parcela]
   r3 -- parcelada --> r5[Valor final + nº de parcelas<br/>+ 1º vencimento]
+  r3 -- entrada + parcelas --> r5e[Valor final + valor e data da entrada<br/>+ nº de parcelas + 1º vencimento]
+  r5e --> r6
   r4 --> r6[(rpc renegotiate_debt)]
   r5 --> r6
-  r6 --> r7{Válido?<br/>existe, não renegociada,<br/>modo e valor ok}
+  r6 --> r7{Válido?<br/>existe, não renegociada,<br/>modo, valor e entrada ok}
   r7 -- não --> r8[Mostra erro]
-  r7 -- sim --> r9[Cria negociação e parcelas<br/>última absorve o centavo]
+  r7 -- sim --> r9[Cria negociação e parcelas<br/>entrada = parcela 0<br/>última absorve o centavo]
   r9 --> r10[Dívida = renegotiated]
   r10 --> r11[Parcelas entram nas despesas<br/>do mês de vencimento]
   r11 --> r12[Marcar parcela como paga]

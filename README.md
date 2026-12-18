@@ -7,6 +7,7 @@ App compartilhado de finanças: Next.js (TypeScript) + funções Python na Verce
 - Login por email e senha, com espaço compartilhado do casal e convite por link
 - Painel com visão mensal, semestral e anual (cálculo em Python, `api/summary.py`)
 - Lançamentos de receitas e despesas, com categorias e teto mensal por categoria (tela Categorias)
+- Contas a pagar: cada despesa é "a pagar", "agendada" ou "paga"; o Painel avisa das vencidas e das próximas
 - Dívidas: cadastro, renegociação (à vista, parcelada ou entrada + parcelas) e marcação de parcelas pagas. As parcelas entram nas despesas do mês de vencimento.
 
 - Investimentos (versão manual): ativos, aportes, resgates, saldos e rendimento estimado
@@ -21,6 +22,7 @@ App compartilhado de finanças: Next.js (TypeScript) + funções Python na Verce
    - `supabase/migrations/002_renegociar_divida.sql`
    - `supabase/migrations/003_permissoes.sql`
    - `supabase/migrations/004_entrada_na_renegociacao.sql`
+   - `supabase/migrations/005_situacao_do_lancamento.sql`
 3. Em **Project Settings > API**, copie a URL e a chave `anon`.
 4. Em **Authentication > URL Configuration**, coloque a URL do app (a da Vercel, e `http://localhost:3000` para testes) em *Site URL* e em *Redirect URLs*.
 5. Opcional: para testar sem confirmar email, desligue **Confirm email** em Authentication > Providers > Email.

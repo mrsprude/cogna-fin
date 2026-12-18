@@ -106,7 +106,7 @@ flowchart TD
   l1([Quer lançar receita/despesa]) --> l2{Categoria existe?}
   l2 -- não --> l3[(Cria categoria)]
   l3 --> l4
-  l2 -- sim --> l4[Preenche tipo, valor, data,<br/>categoria, descrição]
+  l2 -- sim --> l4[Preenche tipo, valor, data,<br/>categoria, descrição e situação<br/>(data futura sugere a pagar)]
   l4 --> l5[(insert transactions<br/>RLS confere membro)]
   l5 --> l6{Gravou?}
   l6 -- não --> l7[Mostra erro]
@@ -114,6 +114,21 @@ flowchart TD
   l8 --> l9[Python lê monthly_cashflow<br/>e categories]
   l9 --> l10[Soma receitas, despesas, parcelas<br/>por mês e por categoria<br/>teto x nº de meses]
   l10 --> l11([Painel mostra o resumo])
+```
+
+### Acompanhar as contas a pagar (quadro do Painel)
+
+Só existe na versão Mermaid por enquanto.
+
+```mermaid
+flowchart TD
+  p1([Abre o Painel]) --> p2[(select transactions<br/>despesas com payment_status<br/>diferente de paid)]
+  p2 --> p3{Há contas em aberto?}
+  p3 -- não --> p4([Quadro não aparece])
+  p3 -- sim --> p5[Separa: vencidas, agendadas a conferir,<br/>próximos 7 dias, mais para frente]
+  p5 --> p6[Clica em Marcar como paga]
+  p6 --> p7[(payment_status = paid)]
+  p7 --> p8([Sai do quadro<br/>os totais do Painel não mudam])
 ```
 
 ### Editar ou remover um lançamento (lista do Painel)

@@ -14,6 +14,7 @@ import { CardsPeriodo, tituloDoPeriodo } from "@/presentation/painel/CardsPeriod
 import { FiltroPeriodo } from "@/presentation/painel/FiltroPeriodo";
 import { FormLancamento } from "@/presentation/painel/FormLancamento";
 import { ListaLancamentos } from "@/presentation/painel/ListaLancamentos";
+import { QuadroContasAPagar } from "@/presentation/painel/QuadroContasAPagar";
 import { ResumoPeriodo } from "@/presentation/painel/ResumoPeriodo";
 import { type RepositoriosPainel, usePainel } from "@/presentation/painel/usePainel";
 import { MESES_POR_EXTENSO } from "@/presentation/format";
@@ -31,7 +32,7 @@ export default function PainelPage() {
     return { repos, espacoRepo: new SupabaseEspacoRepository(db) };
   }, []);
   const { espacoId, usuarioId } = useEspaco(espacoRepo);
-  const { pedido, setPedido, resumos, resumo, categorias, mesadas, lancamentos, erro, lancar, novaCategoria, editar, remover } =
+  const { pedido, setPedido, resumos, resumo, categorias, mesadas, lancamentos, contas, erro, lancar, novaCategoria, editar, remover, pagar } =
     usePainel(repos, espacoId);
 
   return (
@@ -44,6 +45,7 @@ export default function PainelPage() {
         <FiltroPeriodo pedido={pedido} onMudar={setPedido} />
       </header>
       {erro && <p className="error">{erro}</p>}
+      <QuadroContasAPagar contas={contas} categorias={categorias} onPagar={pagar} />
       <section className="destaque" aria-label="Resumo por período">
         <span className="eyebrow destaque-rotulo">Resumo do período · clique num card para ver os detalhes</span>
         <CardsPeriodo pedido={pedido} resumos={resumos} onEscolher={(tipo) => setPedido({ ...pedido, tipo })} />
@@ -58,6 +60,7 @@ export default function PainelPage() {
         mesadas={mesadas}
         onEditar={editar}
         onRemover={remover}
+        onPagar={pagar}
       />
     </>
   );

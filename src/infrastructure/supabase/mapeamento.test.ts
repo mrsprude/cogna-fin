@@ -63,6 +63,7 @@ describe("mapeamento banco <-> domínio", () => {
         allowance_id: "m1",
         description: null,
         paid_by: "u1",
+        payment_status: "scheduled",
       })
     ).toEqual({
       id: "t1",
@@ -73,17 +74,19 @@ describe("mapeamento banco <-> domínio", () => {
       mesadaId: "m1",
       descricao: null,
       pagoPor: "u1",
+      situacao: "scheduled",
     });
   });
 
   it("edição: só os campos editáveis, sem espaço nem quem pagou", () => {
-    expect(edicaoParaBanco({ tipo: "income", valor: 500000, data: "2026-12-01", categoriaId: null, mesadaId: null, descricao: "Salário" })).toEqual({
+    expect(edicaoParaBanco({ tipo: "income", valor: 500000, data: "2026-12-01", categoriaId: null, mesadaId: null, descricao: "Salário", situacao: "paid" })).toEqual({
       type: "income",
       amount: 5000,
       occurred_on: "2026-12-01",
       category_id: null,
       allowance_id: null,
       description: "Salário",
+      payment_status: "paid",
     });
   });
 
@@ -97,6 +100,7 @@ describe("mapeamento banco <-> domínio", () => {
         mesadaId: null,
         pagoPor: "u1",
         descricao: "Feira",
+        situacao: "pending",
       })
     ).toEqual({
       household_id: "h1",
@@ -107,6 +111,7 @@ describe("mapeamento banco <-> domínio", () => {
       allowance_id: null,
       paid_by: "u1",
       description: "Feira",
+      payment_status: "pending",
     });
   });
 });

@@ -237,6 +237,8 @@ describe("criarLancamento", () => {
   const repoQueGuarda = () => {
     const recebidos: unknown[] = [];
     const repo: LancamentoRepository = {
+      listarEmAberto: async () => [],
+      mudarSituacao: async () => undefined,
       criar: async (...a) => void recebidos.push(a),
       listar: async () => [],
       atualizar: async () => undefined,
@@ -244,14 +246,14 @@ describe("criarLancamento", () => {
     };
     return { repo, recebidos };
   };
-  const entrada = { tipo: "expense" as const, data: "2026-03-01", categoriaId: "", pagoPor: "u1", descricao: "" };
+  const entrada = { tipo: "expense" as const, data: "2026-03-01", categoriaId: "", pagoPor: "u1", descricao: "", situacao: "scheduled" as const };
 
   it("grava em centavos, sem categoria quando vazia", async () => {
     const { repo, recebidos } = repoQueGuarda();
     expect((await criarLancamento(repo, "h1", { ...entrada, valor: "12,34" })).ok).toBe(true);
     expect(recebidos[0]).toEqual([
       "h1",
-      { tipo: "expense", valor: 1234, data: "2026-03-01", categoriaId: null, mesadaId: null, pagoPor: "u1", descricao: null },
+      { tipo: "expense", valor: 1234, data: "2026-03-01", categoriaId: null, mesadaId: null, pagoPor: "u1", descricao: null, situacao: "scheduled" },
     ]);
   });
 

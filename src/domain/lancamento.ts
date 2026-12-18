@@ -4,6 +4,9 @@
 import type { TipoLancamento } from "./categoria";
 import type { Centavos } from "./dinheiro";
 
+/** A pagar, agendada ou paga (mesmos códigos do banco). Receita é sempre "paid". */
+export type SituacaoLancamento = "pending" | "scheduled" | "paid";
+
 export type NovoLancamento = {
   tipo: TipoLancamento;
   valor: Centavos; // sempre maior que zero
@@ -12,6 +15,7 @@ export type NovoLancamento = {
   mesadaId: string | null; // gasto que saiu da mesada de alguém (planejado)
   pagoPor: string | null; // id do usuário
   descricao: string | null;
+  situacao: SituacaoLancamento;
 };
 
 /** Lançamento já gravado, como aparece na lista do Painel. */
@@ -24,20 +28,30 @@ export type Lancamento = {
   mesadaId: string | null;
   descricao: string | null;
   pagoPor: string | null;
+  situacao: SituacaoLancamento;
 };
 
 /** Campos que podem ser editados (quem pagou fica como está). */
-export type EdicaoLancamento = Pick<NovoLancamento, "tipo" | "valor" | "data" | "categoriaId" | "mesadaId" | "descricao">;
+export type EdicaoLancamento = Pick<NovoLancamento, "tipo" | "valor" | "data" | "categoriaId" | "mesadaId" | "descricao" | "situacao">;
 
 /** Filtro da lista do Painel. categoria: "todas", "sem" (sem categoria) ou o id. */
-export type FiltroLancamentos = { categoria: string; tipo: TipoLancamento | "todos" };
+export type FiltroLancamentos = {
+  categoria: string;
+  tipo: TipoLancamento | "todos";
+  situacao: SituacaoLancamento | "todas"; // escolher uma situação mostra só despesas
+};
 
-export const SEM_FILTRO: FiltroLancamentos = { categoria: "todas", tipo: "todos" };
+export const SEM_FILTRO: FiltroLancamentos = { categoria: "todas", tipo: "todos", situacao: "todas" };
+
+export function temFiltro(f: FiltroLancamentos): boolean {
+  return f.categoria !== "todas" || f.tipo !== "todos" || f.situacao !== "todas";
+}
 
 export function filtrarLancamentos(lista: Lancamento[], f: FiltroLancamentos): Lancamento[] {
   return lista.filter(
     (l) =>
       (f.tipo === "todos" || l.tipo === f.tipo) &&
+      (f.situacao === "todas" || (l.tipo === "expense" && l.situacao === f.situacao)) &&
       (f.categoria === "todas" || (f.categoria === "sem" ? l.categoriaId === null : l.categoriaId === f.categoria))
   );
 }

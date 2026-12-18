@@ -7,9 +7,12 @@ import type { EntradaCriarCategoria } from "@/application/criarCategoria";
 import type { EntradaCriarLancamento } from "@/application/criarLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria, TipoLancamento } from "@/domain/categoria";
+import { situacaoSugerida } from "@/domain/contasAPagar";
+import type { SituacaoLancamento } from "@/domain/lancamento";
 import type { Mesada } from "@/domain/mesada";
 import { hojeISO } from "@/presentation/format";
 import { CampoMesada } from "./CampoMesada";
+import { CampoSituacao } from "./CampoSituacao";
 
 type Props = {
   categorias: Categoria[];
@@ -27,14 +30,18 @@ export function FormLancamento({ categorias, mesadas, usuarioId, onLancar, onCri
   const [desc, setDesc] = useState("");
   const [mesadaId, setMesadaId] = useState("");
   const [novaCat, setNovaCat] = useState("");
+  // null = a pessoa não escolheu: a situação acompanha a data.
+  const [escolhida, setEscolhida] = useState<SituacaoLancamento | null>(null);
+  const situacao = escolhida ?? situacaoSugerida(dia, hojeISO());
 
   async function lancar(e: React.FormEvent) {
     e.preventDefault();
-    const r = await onLancar({ tipo, valor, data: dia, categoriaId: catId, mesadaId, pagoPor: usuarioId, descricao: desc });
+    const r = await onLancar({ tipo, valor, data: dia, categoriaId: catId, mesadaId, pagoPor: usuarioId, descricao: desc, situacao });
     if (r.ok) {
       setValor("");
       setDesc("");
       setMesadaId("");
+      setEscolhida(null);
     }
   }
 
@@ -74,6 +81,7 @@ export function FormLancamento({ categorias, mesadas, usuarioId, onLancar, onCri
             ))}
           </select>
         </label>
+        {tipo === "expense" && <CampoSituacao valor={situacao} onMudar={setEscolhida} />}
         {tipo === "expense" && <CampoMesada mesadas={mesadas} valor={mesadaId} onMudar={setMesadaId} />}
         <label style={{ flex: 1, minWidth: 140 }}>
           Descrição

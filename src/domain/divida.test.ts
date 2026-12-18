@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   type Divida,
+  ehEntrada,
+  entradaValida,
   gerarParcelas,
   progressoDasDividas,
   quitaAoPagar,
@@ -45,6 +47,36 @@ describe("gerarParcelas (mesma regra do renegotiate_debt)", () => {
 
   it("total menor que o nº de parcelas: as primeiras ficam com 0", () => {
     expect(gerarParcelas("installments", 2, 3, "2026-01-01").map((x) => x.valor)).toEqual([0, 0, 2]);
+  });
+});
+
+describe("entrada + parcelas", () => {
+  const entrada = { valor: 30000, vencimento: "2026-12-18" };
+
+  it("a entrada é a parcela 0 e só o restante é dividido", () => {
+    const p = gerarParcelas("installments", 100000, 3, "2027-01-31", entrada);
+    expect(p).toEqual([
+      { numero: 0, vencimento: "2026-12-18", valor: 30000 },
+      { numero: 1, vencimento: "2027-01-31", valor: 23333 },
+      { numero: 2, vencimento: "2027-02-28", valor: 23333 },
+      { numero: 3, vencimento: "2027-03-31", valor: 23334 },
+    ]);
+    expect(p.reduce((s, x) => s + x.valor, 0)).toBe(100000);
+    expect(p.filter(ehEntrada)).toHaveLength(1);
+  });
+
+  it("precisa ser maior que zero e menor que o total", () => {
+    expect([0, 1, 99, 100, 101].map((e) => entradaValida(e, 100))).toEqual([false, true, true, false, false]);
+  });
+
+  it("pagar só a entrada não quita a dívida e desconta do saldo", () => {
+    const parcelas = gerarParcelas("installments", 100000, 1, "2027-01-31", entrada).map((p) => ({ ...p, id: `p${p.numero}`, pagaEm: null }));
+    const n = { id: "n", modo: "installments" as const, total: 100000, quantidadeParcelas: 1, negociadaEm: "2026-12-18", observacoes: null };
+    const d: Divida = { ...base, status: "renegotiated", negociacoes: [{ ...n, parcelas }] };
+    expect(quitaAoPagar(d, "p0")).toBe(false);
+    const paga = { ...d, negociacoes: [{ ...n, parcelas: [{ ...parcelas[0], pagaEm: "2026-12-18" }, parcelas[1]] }] };
+    expect([totalPago(paga), saldoEmAberto(paga)]).toEqual([30000, 70000]);
+    expect(quitaAoPagar(paga, "p1")).toBe(true);
   });
 });
 

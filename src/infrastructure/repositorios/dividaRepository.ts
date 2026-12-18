@@ -36,6 +36,7 @@ export class SupabaseDividaRepository implements DividaRepository {
       p_count: r.modo === "lump_sum" ? 1 : r.quantidadeParcelas,
       p_first_due: r.primeiroVencimento,
       p_notes: r.observacoes,
+      ...(r.entrada && { p_down: centavosParaReais(r.entrada.valor), p_down_due: r.entrada.vencimento }),
     });
     if (error) throw new Error(error.message);
   }

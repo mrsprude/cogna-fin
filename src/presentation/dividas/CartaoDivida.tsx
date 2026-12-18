@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { EntradaEditarDivida } from "@/application/editarDivida";
 import type { EntradaRenegociarDivida } from "@/application/renegociarDivida";
 import type { Resultado } from "@/application/resultado";
-import { type Divida, type Parcela, parcelasPagas, type StatusDivida } from "@/domain/divida";
+import { type Divida, ehEntrada, type Parcela, parcelasPagas, type StatusDivida } from "@/domain/divida";
 import { brlCentavos, dataBR } from "@/presentation/format";
 import { FormEditarDivida } from "./FormEditarDivida";
 import { FormRenegociacao } from "./FormRenegociacao";
@@ -49,7 +49,7 @@ export function CartaoDivida(props: Props) {
   }
 
   async function desmarcar(p: Parcela) {
-    if (window.confirm(`Desmarcar a parcela ${p.numero} (${brlCentavos(p.valor)}) como paga?`)) await props.onDesmarcar(d, p);
+    if (window.confirm(`Desmarcar ${ehEntrada(p) ? "a entrada" : `a parcela ${p.numero}`} (${brlCentavos(p.valor)}) como paga?`)) await props.onDesmarcar(d, p);
   }
 
   if (editando) {
@@ -96,7 +96,7 @@ export function CartaoDivida(props: Props) {
         <div key={n.id} style={{ marginTop: 12 }}>
           <div className="muted" style={{ fontSize: ".85rem" }}>
             Renegociada em {dataBR(n.negociadaEm)} ·{" "}
-            {n.modo === "lump_sum" ? "à vista" : `parcelada em ${n.quantidadeParcelas}x`} · total {brlCentavos(n.total)}
+            {n.modo === "lump_sum" ? "à vista" : `${n.parcelas.some(ehEntrada) ? "entrada + " : "parcelada em "}${n.quantidadeParcelas}x`} · total {brlCentavos(n.total)}
             {" · "}
             <button type="button" className="link perigo" onClick={desfazer}>Desfazer renegociação</button>
           </div>
@@ -104,7 +104,7 @@ export function CartaoDivida(props: Props) {
             <tbody>
               {n.parcelas.map((p) => (
                 <tr key={p.id}>
-                  <td>{p.numero}/{n.quantidadeParcelas}</td>
+                  <td>{ehEntrada(p) ? "Entrada" : `${p.numero}/${n.quantidadeParcelas}`}</td>
                   <td>{dataBR(p.vencimento)}</td>
                   <td className="num">{brlCentavos(p.valor)}</td>
                   <td className="num">

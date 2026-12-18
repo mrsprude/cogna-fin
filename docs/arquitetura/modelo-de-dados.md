@@ -1,6 +1,7 @@
 # Modelo de dados (ER)
 
-Fonte: `supabase/migrations/001_schema.sql`, `002_renegociar_divida.sql` e `003_permissoes.sql`.
+Fonte: `supabase/migrations/001_schema.sql`, `002_renegociar_divida.sql`, `003_permissoes.sql` e
+`004_entrada_na_renegociacao.sql`.
 Valores em dinheiro: `numeric(12,2)` (reais com centavos). Toda tabela tem RLS: só membros do
 espaço (`is_member(household_id)`) leem e escrevem.
 
@@ -136,7 +137,7 @@ erDiagram
 | `is_member(hid)` | função (`security definer`) | Usada pelas políticas de RLS: "o usuário logado é membro deste espaço?" |
 | `create_household(nome, apelido)` | função (`security definer`) | Cria o espaço e insere quem criou como `owner`. |
 | `accept_invite(token, apelido)` | função (`security definer`) | Confere token pendente + mesmo email do login, insere como `member` e marca o convite como aceito. |
-| `renegotiate_debt(...)` | função (`security invoker`) | Cria a negociação e as parcelas; a última parcela absorve o centavo de arredondamento. |
+| `renegotiate_debt(...)` | função (`security invoker`) | Cria a negociação e as parcelas. Com entrada (`004`), ela é a parcela de número 0, com valor e data próprios, e só o restante é dividido; `installments_count` não conta a entrada e `total_amount` inclui. A última parcela absorve o centavo de arredondamento. |
 
 `security definer` = a função roda com permissão de quem a criou (passa por cima da RLS);
 `security invoker` = roda com a permissão de quem chama (a RLS vale).

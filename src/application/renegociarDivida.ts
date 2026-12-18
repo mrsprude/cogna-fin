@@ -1,10 +1,12 @@
-// Caso de uso: registrar a renegociação de uma dívida (à vista ou parcelada).
+// Caso de uso: registrar a renegociação de uma dívida (à vista, parcelada ou
+// com entrada + parcelas).
 // As parcelas são geradas no banco pela função renegotiate_debt(), de forma
 // atômica; a mesma regra está em gerarParcelas() (src/domain/divida.ts).
 
 import { z } from "zod";
 import type { DividaRepository } from "@/domain/repositorios";
-import { dataISO, textoOpcional, valorEmReais } from "./campos";
+import { entradaValida } from "@/domain/divida";
+import { dataISO, dataOpcional, textoOpcional, valorEmReais, valorOpcionalEmReais } from "./campos";
 import { executar, type Resultado, validar } from "./resultado";
 
 export const esquemaRenegociarDivida = z
@@ -19,8 +21,22 @@ export const esquemaRenegociarDivida = z
       .max(120, { message: "No máximo 120 parcelas." }),
     primeiroVencimento: dataISO("Informe a data do 1º vencimento."),
     observacoes: textoOpcional,
+    comEntrada: z.boolean().default(false),
+    valorEntrada: valorOpcionalEmReais("Valor da entrada inválido. Use, por exemplo, 300,00."),
+    dataEntrada: dataOpcional("Informe a data da entrada."),
   })
-  .transform((r) => ({ ...r, quantidadeParcelas: r.modo === "lump_sum" ? 1 : r.quantidadeParcelas }));
+  .transform(({ comEntrada, valorEntrada, dataEntrada, ...r }, ctx) => {
+    if (r.modo === "lump_sum") return { ...r, quantidadeParcelas: 1, entrada: null };
+    if (!comEntrada) return { ...r, entrada: null };
+    const recusar = (message: string) => {
+      ctx.addIssue({ code: "custom", message });
+      return z.NEVER;
+    };
+    if (valorEntrada === null) return recusar("Informe o valor da entrada.");
+    if (!entradaValida(valorEntrada, r.total)) return recusar("A entrada precisa ser menor que o valor final acordado.");
+    if (dataEntrada === null) return recusar("Informe a data da entrada.");
+    return { ...r, entrada: { valor: valorEntrada, vencimento: dataEntrada } };
+  });
 
 export type EntradaRenegociarDivida = z.input<typeof esquemaRenegociarDivida>;
 

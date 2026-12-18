@@ -84,6 +84,36 @@ describe("renegociarDivida", () => {
     expect(chamadas[0][1]).toMatchObject({ quantidadeParcelas: 1 });
   });
 
+  it("sem entrada (ou à vista): entrada vai como null, mesmo com campos preenchidos", async () => {
+    const { repo, chamadas } = dividaRepoFalso();
+    const campos = { valorEntrada: "300,00", dataEntrada: "2025-12-18" };
+    await renegociarDivida(repo, { ...base, ...campos, modo: "installments", quantidadeParcelas: 6 });
+    await renegociarDivida(repo, { ...base, ...campos, modo: "lump_sum", quantidadeParcelas: 1, comEntrada: true });
+    expect(chamadas.map((c) => (c[1] as { entrada: unknown }).entrada)).toEqual([null, null]);
+  });
+
+  it("com entrada: manda valor em centavos e data; aceita 1 parcela", async () => {
+    const { repo, chamadas } = dividaRepoFalso();
+    const r = await renegociarDivida(repo, {
+      ...base, modo: "installments", quantidadeParcelas: "1", comEntrada: true, valorEntrada: "300,00", dataEntrada: "2025-12-18",
+    });
+    expect(r.ok).toBe(true);
+    expect(chamadas[0][1]).toMatchObject({ total: 120000, quantidadeParcelas: 1, entrada: { valor: 30000, vencimento: "2025-12-18" } });
+  });
+
+  it("recusa entrada vazia, zerada, igual ao total ou sem data, sem chamar o banco", async () => {
+    const { repo, chamadas } = dividaRepoFalso();
+    const tentar = async (valorEntrada: string, dataEntrada: string) => {
+      const r = await renegociarDivida(repo, { ...base, modo: "installments", quantidadeParcelas: 2, comEntrada: true, valorEntrada, dataEntrada });
+      return r.ok ? "ok" : r.erro;
+    };
+    expect(await tentar("", "2025-12-18")).toBe("Informe o valor da entrada.");
+    expect(await tentar("0", "2025-12-18")).toBe("Valor da entrada inválido. Use, por exemplo, 300,00.");
+    expect(await tentar("1.200,00", "2025-12-18")).toBe("A entrada precisa ser menor que o valor final acordado.");
+    expect(await tentar("300,00", "")).toBe("Informe a data da entrada.");
+    expect(chamadas).toEqual([]);
+  });
+
   it("recusa mais de 120 parcelas e data vazia", async () => {
     const { repo } = dividaRepoFalso();
     expect(await renegociarDivida(repo, { ...base, modo: "installments", quantidadeParcelas: 121 })).toEqual({

@@ -35,13 +35,13 @@
     <bpmn:userTask id="r1" name="Clica 'Registrar renegociação'" />
     <bpmn:exclusiveGateway id="r_gw1" name="À vista ou parcelada?" />
     <bpmn:userTask id="r2" name="Informa valor final e data do pagamento (1 parcela)" />
-    <bpmn:userTask id="r3" name="Informa valor final, nº de parcelas e 1º vencimento" />
+    <bpmn:userTask id="r3" name="Informa valor final, entrada (opcional: valor e data), nº de parcelas e 1º vencimento" />
     <bpmn:task id="r4" name="Chama rpc renegotiate_debt()" />
-    <bpmn:serviceTask id="r5" name="Valida: dívida existe, ainda não renegociada, modo e valor" />
+    <bpmn:serviceTask id="r5" name="Valida: dívida existe, ainda não renegociada, modo, valor e entrada" />
     <bpmn:exclusiveGateway id="r_gw2" name="Válido?" />
     <bpmn:task id="r_err" name="Mostra a mensagem de erro" />
     <bpmn:endEvent id="r_fim_err" name="Não renegociou" />
-    <bpmn:serviceTask id="r6" name="Cria debt_negotiations e gera as parcelas (a última absorve o centavo)" />
+    <bpmn:serviceTask id="r6" name="Cria debt_negotiations e gera as parcelas (entrada = parcela 0; a última absorve o centavo)" />
     <bpmn:serviceTask id="r7" name="Marca a dívida como renegotiated" />
     <bpmn:task id="r8" name="Lista as parcelas; elas entram nas despesas do mês de vencimento" />
     <bpmn:userTask id="r9" name="Paga uma parcela e clica 'Marcar como paga'" />

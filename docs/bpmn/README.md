@@ -116,19 +116,24 @@ flowchart TD
   l10 --> l11([Painel mostra o resumo])
 ```
 
-### Acompanhar as contas a pagar (quadro do Painel)
+### Quadro "Hoje" e próximas contas (Painel)
 
 Só existe na versão Mermaid por enquanto.
 
 ```mermaid
 flowchart TD
-  p1([Abre o Painel]) --> p2[(select transactions<br/>despesas com payment_status<br/>diferente de paid)]
-  p2 --> p3{Há contas em aberto?}
-  p3 -- não --> p4([Quadro não aparece])
-  p3 -- sim --> p5[Separa: vencidas, agendadas a conferir,<br/>próximos 7 dias, mais para frente]
-  p5 --> p6[Clica em Marcar como paga]
-  p6 --> p7[(payment_status = paid)]
-  p7 --> p8([Sai do quadro<br/>os totais do Painel não mudam])
+  p1([Abre o Painel]) --> p2[(select transactions em aberto,<br/>transactions de hoje e debts com parcelas)]
+  p2 --> p3{Vence até hoje?}
+  p3 -- "não, é despesa futura" --> p4([Quadro Próximas contas:<br/>7 dias e mais para frente])
+  p3 -- sim --> p5[Quadro Hoje: contas e parcelas<br/>de hoje e atrasadas]
+  p5 --> p6{Marca a caixinha}
+  p6 -- conta --> p7[(payment_status = paid)]
+  p6 -- parcela --> p8[(paid_at = hoje<br/>última parcela quita a dívida)]
+  p7 --> p9([Fica riscada, com desfazer,<br/>até sair do Painel])
+  p8 --> p9
+  p1 --> g1[Gastei hoje: com o quê,<br/>valor e categoria opcional]
+  g1 --> g2[(insert transactions<br/>despesa paga, data de hoje)]
+  g2 --> g3([Soma no total de hoje<br/>e no gráfico])
 ```
 
 ### Editar ou remover um lançamento (lista do Painel)

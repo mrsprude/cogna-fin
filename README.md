@@ -7,6 +7,7 @@ App compartilhado de finanças: Next.js (TypeScript) + funções Python na Verce
 - Login por email e senha, com espaço compartilhado do casal e convite por link
 - Painel com visão mensal, semestral e anual (cálculo em Python, `api/summary.py`)
 - Lançamentos de receitas e despesas, com categorias e teto mensal por categoria (tela Categorias)
+- Quadro "Hoje" no Painel: marcar contas e parcelas que vencem no dia (ou atrasadas) e registrar gastos rápidos, como um café
 - Contas a pagar: cada despesa é "a pagar", "agendada" ou "paga"; o Painel avisa das vencidas e das próximas
 - Dívidas: cadastro, renegociação (à vista, parcelada ou entrada + parcelas) e marcação de parcelas pagas. As parcelas entram nas despesas do mês de vencimento.
 

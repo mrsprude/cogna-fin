@@ -6,6 +6,7 @@
 import { useMemo } from "react";
 import { ApiResumoRepository } from "@/infrastructure/api/resumoApi";
 import { SupabaseCategoriaRepository } from "@/infrastructure/repositorios/categoriaRepository";
+import { SupabaseDividaRepository } from "@/infrastructure/repositorios/dividaRepository";
 import { SupabaseEspacoRepository } from "@/infrastructure/repositorios/espacoRepository";
 import { SupabaseLancamentoRepository } from "@/infrastructure/repositorios/lancamentoRepository";
 import { SupabaseMesadaRepository } from "@/infrastructure/repositorios/mesadaRepository";
@@ -22,6 +23,7 @@ export default function PainelPage() {
       categorias: new SupabaseCategoriaRepository(db),
       lancamentos: new SupabaseLancamentoRepository(db),
       mesadas: new SupabaseMesadaRepository(db),
+      dividas: new SupabaseDividaRepository(db),
     };
     return { repos, espacoRepo: new SupabaseEspacoRepository(db) };
   }, []);

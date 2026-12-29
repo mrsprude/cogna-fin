@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/infrastructure/supabase/client";
+import { Marca } from "@/presentation/Marca";
 
 function LoginForm() {
   const params = useSearchParams();
@@ -46,7 +47,9 @@ function LoginForm() {
 
   return (
     <div className="center">
-      <h1>cogna-fin</h1>
+      <div className="marca-app"><Marca /></div>
+      <div className="card">
+      <h1>{mode === "entrar" ? "Entrar" : "Criar conta"}</h1>
       <p className="muted">
         {mode === "entrar" ? "Entre com o seu email." : "Crie a sua conta com email e senha."}
       </p>
@@ -66,24 +69,19 @@ function LoginForm() {
           />
         </label>
         <button disabled={loading}>{mode === "entrar" ? "Entrar" : "Criar conta"}</button>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         {msg && <p className="pos">{msg}</p>}
       </form>
       <p className="muted">
         {mode === "entrar" ? "Ainda não tem conta? " : "Já tem conta? "}
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            setMode(mode === "entrar" ? "criar" : "entrar");
-          }}
-        >
+        <button type="button" className="link" onClick={() => setMode(mode === "entrar" ? "criar" : "entrar")}>
           {mode === "entrar" ? "Criar conta" : "Entrar"}
-        </a>
+        </button>
       </p>
       <p className="muted" style={{ fontSize: ".85rem" }}>
         Seu marido deve criar a conta com o mesmo email que você convidar.
       </p>
+      </div>
     </div>
   );
 }

@@ -9,7 +9,8 @@ import type { Resultado } from "@/application/resultado";
 import type { Categoria } from "@/domain/categoria";
 import { contasAPagar, DIAS_DE_AVISO } from "@/domain/contasAPagar";
 import type { Lancamento } from "@/domain/lancamento";
-import { brlCentavos, dataBR, hojeISO } from "@/presentation/format";
+import { type CartaoResumo, CartoesResumo } from "@/presentation/CartoesResumo";
+import { brlCentavos, hojeISO, rotuloDoDia } from "@/presentation/format";
 import { EtiquetaSituacao } from "./EtiquetaSituacao";
 
 type Props = {
@@ -21,8 +22,11 @@ type Props = {
 export function QuadroContasAPagar({ contas, categorias, onPagar }: Props) {
   const c = contasAPagar(contas, hojeISO());
   if (c.quantidade === 0) return null;
-  const atrasadas = c.vencida.length + c.conferir.length;
   const aVista = [...c.vencida, ...c.conferir, ...c.proxima];
+  const cartao = (titulo: string, cor: CartaoResumo["cor"], lista: Lancamento[]): CartaoResumo[] =>
+    lista.length === 0
+      ? []
+      : [{ titulo, cor, valor: brlCentavos(lista.reduce((s, l) => s + l.valor, 0)), detalhe: `${lista.length} ${lista.length === 1 ? "conta" : "contas"}` }];
   const linhas = (lista: Lancamento[]) => (
     <ul className="contas">
       {lista.map((l) => (
@@ -32,14 +36,24 @@ export function QuadroContasAPagar({ contas, categorias, onPagar }: Props) {
   );
 
   return (
-    <section className={`card contas-a-pagar ${atrasadas > 0 ? "com-atraso" : ""}`} aria-label="Contas a pagar">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+    <section aria-label="Contas a pagar">
+      <div className="topo" style={{ marginBottom: 10 }}>
         <h2 style={{ margin: 0 }}>Contas a pagar</h2>
-        <span>
-          {c.quantidade} {c.quantidade === 1 ? "conta" : "contas"} · <strong>{brlCentavos(c.total)}</strong>
+        <span className="muted">
+          {c.quantidade} {c.quantidade === 1 ? "conta" : "contas"} · <strong style={{ color: "var(--ink)" }}>{brlCentavos(c.total)}</strong>
         </span>
       </div>
-      {aVista.length > 0 ? linhas(aVista) : <p className="muted">Nenhuma conta vence nos próximos {DIAS_DE_AVISO} dias.</p>}
+      <CartoesResumo
+        rotulo="Contas a pagar por prazo"
+        cartoes={[
+          ...cartao("Vencidas", "vermelho", c.vencida),
+          ...cartao("A conferir", "amarelo", c.conferir),
+          ...cartao(`Próximos ${DIAS_DE_AVISO} dias`, "azul", c.proxima),
+          ...cartao("Mais para frente", "cinza", c.depois),
+        ]}
+      />
+      <div className="card">
+      {aVista.length > 0 ? linhas(aVista) : <p className="muted" style={{ margin: 0 }}>Nenhuma conta vence nos próximos {DIAS_DE_AVISO} dias.</p>}
       {c.depois.length > 0 && (
         <details>
           <summary>
@@ -48,6 +62,7 @@ export function QuadroContasAPagar({ contas, categorias, onPagar }: Props) {
           {linhas(c.depois)}
         </details>
       )}
+      </div>
     </section>
   );
 }
@@ -65,11 +80,11 @@ function LinhaConta({ conta, categoria, onPagar }: PropsLinha) {
 
   return (
     <li>
-      <span className="muted">{dataBR(conta.data)}</span>
-      <span>
-        {conta.descricao ?? categoria ?? "Sem descrição"} <EtiquetaSituacao lancamento={conta} />
-      </span>
+      <span>{conta.descricao ?? categoria ?? "Sem descrição"}</span>
       <strong className="num">{brlCentavos(conta.valor)}</strong>
+      <span className="conta-info">
+        {rotuloDoDia(conta.data, hojeISO())} <EtiquetaSituacao lancamento={conta} />
+      </span>
       <button type="button" className="ghost" onClick={pagar} disabled={salvando}>Marcar como paga</button>
     </li>
   );

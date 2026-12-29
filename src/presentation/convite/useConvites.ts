@@ -10,17 +10,18 @@ import type { Convite, Membro } from "@/domain/espaco";
 import type { EspacoRepository } from "@/domain/repositorios";
 
 export function useConvites(repo: EspacoRepository, espacoId: string | null) {
-  const [membros, setMembros] = useState<Membro[]>([]);
-  const [convites, setConvites] = useState<Convite[]>([]);
+  const [membros, setMembros] = useState<Membro[] | null>(null) /* null = carregando */;
+  const [convites, setConvites] = useState<Convite[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
-    const [m, c] = await Promise.all([
-      repo.listarMembros().catch(() => []),
-      repo.listarConvites().catch(() => []),
-    ]);
-    setMembros(m);
-    setConvites(c);
+    try {
+      const [m, c] = await Promise.all([repo.listarMembros(), repo.listarConvites()]);
+      setMembros(m);
+      setConvites(c);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Erro ao carregar os convites.");
+    }
   }, [repo]);
 
   useEffect(() => {

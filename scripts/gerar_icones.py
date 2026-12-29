@@ -1,6 +1,6 @@
 """Gera os ícones do app (PNG) em public/, só com a biblioteca padrão.
 
-Desenho: quadrado verde do app com cantos arredondados e as letras "cf" em
+Desenho: quadrado em degradê roxo → azul com cantos arredondados e as letras "cf" em
 branco, desenhadas como formas geométricas (sem fonte). Rodar na raiz:
     python3 scripts/gerar_icones.py
 """
@@ -10,7 +10,8 @@ import struct
 import zlib
 from pathlib import Path
 
-VERDE = (47, 111, 98)  # --accent do globals.css (#2f6f62)
+ROXO = (128, 98, 194)  # --grad-1 do globals.css (#8062c2)
+AZUL = (47, 107, 208)  # --accent do globals.css (#2f6bd0)
 BRANCO = (255, 255, 255)
 
 
@@ -41,7 +42,9 @@ def _cor(x: float, y: float, completo: bool) -> tuple[int, int, int, int]:
     curva = _dentro_de_arco(x, y, 0.71, 0.36, 0.11, 0.045, 0) and y <= 0.36 and x >= 0.60
     if haste or travessao or curva:
         return (*BRANCO, 255)
-    return (*VERDE, 255)
+    t = (x + y) / 2  # do canto de cima à esquerda ao de baixo à direita
+    r, g, b = (round(de + (ate - de) * t) for de, ate in zip(ROXO, AZUL))
+    return (r, g, b, 255)
 
 
 def _png(tamanho: int, completo: bool) -> bytes:

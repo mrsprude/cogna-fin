@@ -9,8 +9,8 @@ import { Rosca } from "@/presentation/graficos/Rosca";
 
 export function ResumoPeriodo({ resumo, titulo }: { resumo: Resumo; titulo: string }) {
   return (
-    <>
-      <h2 className="secao">Detalhes: {titulo}</h2>
+    <section className="detalhes" aria-label="Detalhes do período">
+      <h2>Detalhes de {titulo}</h2>
       <p className="muted">Parcelas de dívidas no período: <strong>{brlCentavos(resumo.parcelasDividas)}</strong></p>
 
       {resumo.porMes.length > 1 && (
@@ -58,6 +58,6 @@ export function ResumoPeriodo({ resumo, titulo }: { resumo: Resumo; titulo: stri
           </div>
         ))}
       </div>
-    </>
+    </section>
   );
 }

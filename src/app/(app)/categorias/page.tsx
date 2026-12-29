@@ -9,10 +9,12 @@ import { usoDosTetos } from "@/domain/resumo";
 import { ApiResumoRepository } from "@/infrastructure/api/resumoApi";
 import { SupabaseCategoriaRepository } from "@/infrastructure/repositorios/categoriaRepository";
 import { createClient } from "@/infrastructure/supabase/client";
+import { Cabecalho } from "@/presentation/Cabecalho";
 import { LinhaTeto } from "@/presentation/categorias/LinhaTeto";
 import { useCategorias } from "@/presentation/categorias/useCategorias";
 import { useGastoDoMes } from "@/presentation/categorias/useGastoDoMes";
-import { brlCentavos, MESES } from "@/presentation/format";
+import { EstadoDaLista } from "@/presentation/EstadoDaLista";
+import { brlCentavos, MESES_POR_EXTENSO } from "@/presentation/format";
 import { Anel } from "@/presentation/graficos/Anel";
 
 export default function CategoriasPage() {
@@ -27,17 +29,17 @@ export default function CategoriasPage() {
 
   return (
     <>
-      <h1>Categorias</h1>
+      <Cabecalho titulo="Categorias" />
       <p className="muted">
         Defina quanto vocês querem gastar no máximo por mês em cada categoria. No Painel, a barra fica
         vermelha quando o gasto passa do teto. Deixe vazio para não ter teto.
       </p>
-      {erro && <p className="error">{erro}</p>}
+      {erro && <p className="error" role="alert">{erro}</p>}
 
       {uso && uso.teto > 0 && (
         <div className="card">
           <Anel
-            titulo={`Tetos usados em ${MESES[new Date().getMonth()]}`}
+            titulo={`Tetos usados em ${MESES_POR_EXTENSO[new Date().getMonth()]}`}
             fracao={uso.gasto / uso.teto}
             legenda={
               <>
@@ -51,22 +53,22 @@ export default function CategoriasPage() {
         </div>
       )}
 
-      <div className="card">
-        <h2>Teto mensal das despesas</h2>
-        {categorias.length === 0 ? (
-          <p className="muted">
-            Nenhuma categoria de despesa ainda. Crie as categorias no <Link href="/painel">Painel</Link>.
-          </p>
-        ) : (
-          <table>
-            <tbody>
-              {categorias.map((c) => (
-                <LinhaTeto key={c.id} categoria={c} gastoNoMes={gastos ? gastoDe(c.nome) : null} onSalvar={salvarTeto} />
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <EstadoDaLista lista={categorias} falhou={erro !== null} oQue="as categorias" vazio="Nenhuma categoria de despesa ainda." />
+      {categorias?.length === 0 && (
+        <p className="muted">
+          Crie as categorias no <Link href="/painel">Painel</Link>, no botão + (novo lançamento).
+        </p>
+      )}
+      {categorias && categorias.length > 0 && (
+        <div className="card">
+          <h2>Teto mensal das despesas</h2>
+          <ul className="tetos">
+            {categorias.map((c) => (
+              <LinhaTeto key={c.id} categoria={c} gastoNoMes={gastos ? gastoDe(c.nome) : null} onSalvar={salvarTeto} />
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   );
 }

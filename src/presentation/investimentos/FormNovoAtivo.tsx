@@ -5,9 +5,9 @@ import type { EntradaCadastrarAtivo } from "@/application/cadastrarAtivo";
 import type { Resultado } from "@/application/resultado";
 import { NOMES_TIPO_ATIVO, type TipoAtivo } from "@/domain/investimento";
 
-type Props = { onCadastrar: (entrada: EntradaCadastrarAtivo) => Promise<Resultado> };
+type Props = { onCadastrar: (entrada: EntradaCadastrarAtivo) => Promise<Resultado>; onPronto: () => void };
 
-export function FormNovoAtivo({ onCadastrar }: Props) {
+export function FormNovoAtivo({ onCadastrar, onPronto }: Props) {
   const [nome, setNome] = useState("");
   const [tipo, setTipo] = useState<TipoAtivo>("fixed_income");
   const [instituicao, setInstituicao] = useState("");
@@ -18,6 +18,7 @@ export function FormNovoAtivo({ onCadastrar }: Props) {
     if (r.ok) {
       setNome("");
       setInstituicao("");
+      onPronto();
     }
   }
 
@@ -27,7 +28,7 @@ export function FormNovoAtivo({ onCadastrar }: Props) {
       <form className="row" onSubmit={enviar}>
         <label style={{ flex: 1, minWidth: 160 }}>
           Nome
-          <input required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="ex.: Tesouro Selic 2029" />
+          <input required autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="ex.: Tesouro Selic 2029" />
         </label>
         <label>
           Tipo

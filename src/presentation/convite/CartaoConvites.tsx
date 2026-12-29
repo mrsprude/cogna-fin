@@ -29,45 +29,39 @@ export function CartaoConvites({ convites, erro, onConvidar, onRevogar }: Props)
     <div className="card">
       <h2>Convidar pelo email</h2>
       <form className="row" onSubmit={enviar}>
-        <label style={{ flex: 1 }}>
+        <label style={{ flex: 1, minWidth: 200 }}>
           Email do seu marido
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <button>Gerar convite</button>
       </form>
-      {erro && <p className="error">{erro}</p>}
+      {erro && <p className="error" role="alert">{erro}</p>}
       <p className="muted" style={{ fontSize: ".85rem" }}>
         O app ainda não envia email. Copie o link gerado e mande por WhatsApp. Ele precisa criar a
         conta com este mesmo email.
       </p>
 
-      <table>
-        <tbody>
+      <ul className="convites">
           {convites.map((c) => (
-            <tr key={c.id}>
-              <td>{c.email}</td>
-              <td>
-                <span className="badge">{STATUS[c.status] ?? c.status}</span>
-              </td>
-              <td className="num">
+            <li key={c.id}>
+              <span className="email">{c.email}</span>
+              <span className="badge">{STATUS[c.status] ?? c.status}</span>
                 {c.status === "pending" && (
-                  <>
+                  <div>
                     <button
                       className="ghost"
                       onClick={() => navigator.clipboard.writeText(linkDoConvite(location.origin, c.token))}
                     >
                       Copiar link
-                    </button>{" "}
+                    </button>
                     <button className="ghost" onClick={() => onRevogar(c.id)}>
                       Cancelar
                     </button>
-                  </>
+                  </div>
                 )}
-              </td>
-            </tr>
+            </li>
           ))}
-        </tbody>
-      </table>
+      </ul>
     </div>
   );
 }

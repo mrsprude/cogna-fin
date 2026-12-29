@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { EntradaAceitarConvite } from "@/application/aceitarConvite";
 import type { EntradaCriarEspaco } from "@/application/criarEspaco";
 import type { Resultado } from "@/application/resultado";
+import { Marca } from "@/presentation/Marca";
 
 type Props = {
   tokenInicial: string;
@@ -37,6 +38,8 @@ export function FormOnboarding({ tokenInicial, onCriar, onAceitar, onConcluido }
 
   return (
     <div className="center">
+      <div className="marca-app"><Marca /></div>
+      <div className="card">
       <h1>Bem-vinda(o)!</h1>
       <p className="muted">
         {temConvite
@@ -63,7 +66,7 @@ export function FormOnboarding({ tokenInicial, onCriar, onAceitar, onConcluido }
         )}
 
         <button disabled={carregando}>{temConvite ? "Entrar no espaço" : "Criar espaço"}</button>
-        {erro && <p className="error">{erro}</p>}
+        {erro && <p className="error" role="alert">{erro}</p>}
       </form>
 
       {!temConvite && (
@@ -71,6 +74,7 @@ export function FormOnboarding({ tokenInicial, onCriar, onAceitar, onConcluido }
           Recebeu um código de convite? Cole-o no link <code>/onboarding?token=...</code> que foi enviado.
         </p>
       )}
+      </div>
     </div>
   );
 }

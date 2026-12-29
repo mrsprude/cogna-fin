@@ -27,23 +27,23 @@ export function LinhaTeto({ categoria, gastoNoMes, onSalvar }: Props) {
   }
 
   return (
-    <tr>
-      <td>
-        {categoria.nome}
+    <li>
+      <div>
+        <strong>{categoria.nome}</strong>
         <div className="muted" style={{ fontSize: ".8rem" }}>
           {categoria.tetoMensal === null ? "sem teto" : `teto atual: ${brlCentavos(categoria.tetoMensal)} por mês`}
           {gastoNoMes !== null && ` · gasto neste mês: ${brlCentavos(gastoNoMes)}`}
         </div>
         {categoria.tetoMensal !== null && categoria.tetoMensal > 0 && gastoNoMes !== null && (
-          <div className={`bar ${gastoNoMes > categoria.tetoMensal ? "over" : ""}`} style={{ marginTop: 4, maxWidth: 260 }}>
+          <div className={`bar ${gastoNoMes > categoria.tetoMensal ? "over" : ""}`} style={{ marginTop: 6 }}>
             <span style={{ width: `${Math.min(100, (gastoNoMes / categoria.tetoMensal) * 100)}%` }} />
           </div>
         )}
-      </td>
-      <td className="num">
+      </div>
+      <div>
         <form
           className="row"
-          style={{ justifyContent: "flex-end" }}
+          style={{ gap: 8 }}
           onSubmit={(e) => {
             e.preventDefault();
             salvar(teto, "Teto salvo.");
@@ -65,7 +65,7 @@ export function LinhaTeto({ categoria, gastoNoMes, onSalvar }: Props) {
           )}
         </form>
         {aviso && <small className="pos">{aviso}</small>}
-      </td>
-    </tr>
+      </div>
+    </li>
   );
 }

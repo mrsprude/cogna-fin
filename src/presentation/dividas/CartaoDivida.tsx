@@ -71,12 +71,12 @@ export function CartaoDivida(props: Props) {
 
   return (
     <div className="card">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="meta-topo">
         <div>
           <strong>{d.credor}</strong> <span className="badge">{STATUS[d.status]}</span>
           {d.descricao && <div className="muted">{d.descricao}</div>}
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div style={{ textAlign: "right", marginLeft: "auto" }}>
           <div className="muted" style={{ fontSize: ".8rem" }}>Valor original</div>
           <strong>{brlCentavos(d.valorOriginal)}</strong>
         </div>
@@ -100,27 +100,29 @@ export function CartaoDivida(props: Props) {
             {" · "}
             <button type="button" className="link perigo" onClick={desfazer}>Desfazer renegociação</button>
           </div>
-          <table>
-            <tbody>
+          {/* Listas longas começam fechadas, para o cartão não ficar enorme no celular. */}
+          <details open={n.parcelas.length <= 6}>
+            <summary>
+              {n.parcelas.filter((p) => p.pagaEm).length} de {n.parcelas.length} {n.parcelas.length === 1 ? "pagamento feito" : "pagamentos feitos"}
+            </summary>
+            <ul className="contas">
               {n.parcelas.map((p) => (
-                <tr key={p.id}>
-                  <td>{ehEntrada(p) ? "Entrada" : `${p.numero}/${n.quantidadeParcelas}`}</td>
-                  <td>{dataBR(p.vencimento)}</td>
-                  <td className="num">{brlCentavos(p.valor)}</td>
-                  <td className="num">
-                    {p.pagaEm ? (
-                      <>
-                        <span className="badge">paga em {dataBR(p.pagaEm)}</span>{" "}
-                        <button type="button" className="link" onClick={() => desmarcar(p)}>desmarcar</button>
-                      </>
-                    ) : (
-                      <button className="ghost" onClick={() => onPagar(d, p)}>Marcar como paga</button>
-                    )}
-                  </td>
-                </tr>
+                <li key={p.id}>
+                  <span>{ehEntrada(p) ? "Entrada" : `Parcela ${p.numero}/${n.quantidadeParcelas}`}</span>
+                  <strong className="num">{brlCentavos(p.valor)}</strong>
+                  <span className="conta-info">
+                    {dataBR(p.vencimento)}
+                    {p.pagaEm && <span className="badge status-done">paga em {dataBR(p.pagaEm)}</span>}
+                  </span>
+                  {p.pagaEm ? (
+                    <button type="button" className="link" onClick={() => desmarcar(p)}>desmarcar</button>
+                  ) : (
+                    <button type="button" className="ghost" onClick={() => onPagar(d, p)}>Marcar como paga</button>
+                  )}
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          </details>
         </div>
       ))}
     </div>

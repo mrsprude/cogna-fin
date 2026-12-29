@@ -9,6 +9,6 @@ export function EtiquetaSituacao({ lancamento }: { lancamento: Lancamento }) {
   if (lancamento.situacao === "paid") return <span className="badge status-done">paga</span>;
   const prazo = prazoDaConta(lancamento, hojeISO());
   if (prazo === "vencida") return <span className="badge vencida">vencida</span>;
-  if (prazo === "conferir") return <span className="badge vencida">agendada: confira se foi paga</span>;
+  if (prazo === "conferir") return <span className="badge vencida">confira se foi paga</span>;
   return <span className="badge">{lancamento.situacao === "scheduled" ? "agendada" : "a pagar"}</span>;
 }

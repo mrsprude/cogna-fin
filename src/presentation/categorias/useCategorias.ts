@@ -9,7 +9,7 @@ import type { Categoria } from "@/domain/categoria";
 import type { CategoriaRepository } from "@/domain/repositorios";
 
 export function useCategorias(repo: CategoriaRepository) {
-  const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [categorias, setCategorias] = useState<Categoria[] | null>(null) /* null = carregando */;
   const [erro, setErro] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {

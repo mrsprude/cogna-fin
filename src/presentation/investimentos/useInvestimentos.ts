@@ -11,7 +11,7 @@ import type { Ativo } from "@/domain/investimento";
 import type { InvestimentoRepository } from "@/domain/repositorios";
 
 export function useInvestimentos(repo: InvestimentoRepository, espacoId: string | null) {
-  const [ativos, setAtivos] = useState<Ativo[]>([]);
+  const [ativos, setAtivos] = useState<Ativo[] | null>(null) /* null = carregando */;
   const [erro, setErro] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {

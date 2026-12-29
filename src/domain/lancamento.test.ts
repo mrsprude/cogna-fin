@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrarLancamentos, type Lancamento, SEM_FILTRO, totaisDosLancamentos } from "./lancamento";
+import { agruparPorData, filtrarLancamentos, type Lancamento, SEM_FILTRO, totaisDosLancamentos } from "./lancamento";
 
 const l = (id: string, tipo: "expense" | "income", valor: number, categoriaId: string | null): Lancamento => ({
   id,
@@ -36,6 +36,15 @@ describe("filtro por situação", () => {
     const comAberta = [...lista, { ...l("f", "expense", 900, "lazer"), situacao: "pending" as const }];
     expect(filtrarLancamentos(comAberta, { ...SEM_FILTRO, situacao: "pending" }).map((x) => x.id)).toEqual(["f"]);
     expect(filtrarLancamentos(comAberta, { ...SEM_FILTRO, situacao: "paid" }).map((x) => x.id)).toEqual(["a", "b", "c", "e"]);
+  });
+});
+
+describe("agruparPorData", () => {
+  it("junta por data e mantém a ordem da lista", () => {
+    const em = (id: string, data: string) => ({ ...l(id, "expense", 100, null), data });
+    const g = agruparPorData([em("a", "2026-12-05"), em("b", "2026-12-04"), em("c", "2026-12-05")]);
+    expect(g.map((x) => [x.data, x.itens.map((i) => i.id)])).toEqual([["2026-12-05", ["a", "c"]], ["2026-12-04", ["b"]]]);
+    expect(agruparPorData([])).toEqual([]);
   });
 });
 

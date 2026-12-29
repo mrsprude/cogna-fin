@@ -1,8 +1,8 @@
 "use client";
 
-// Aviso no topo do Painel: despesas em aberto de qualquer mês. Vencidas, a
-// conferir e as dos próximos dias ficam à vista; o resto abre com um clique.
-// Parcelas de dívida não entram: são marcadas como pagas na tela Dívidas.
+// Despesas em aberto que vencem de amanhã em diante, de qualquer mês. As dos
+// próximos dias ficam à vista; o resto abre com um clique. As de hoje, as
+// atrasadas e as parcelas de dívida do dia ficam no quadro "Hoje".
 
 import { useState } from "react";
 import type { Resultado } from "@/application/resultado";
@@ -14,7 +14,7 @@ import { brlCentavos, hojeISO, rotuloDoDia } from "@/presentation/format";
 import { EtiquetaSituacao } from "./EtiquetaSituacao";
 
 type Props = {
-  contas: Lancamento[];
+  contas: Lancamento[]; // só com data depois de hoje
   categorias: Categoria[];
   onPagar: (l: Lancamento) => Promise<Resultado>;
 };
@@ -22,7 +22,6 @@ type Props = {
 export function QuadroContasAPagar({ contas, categorias, onPagar }: Props) {
   const c = contasAPagar(contas, hojeISO());
   if (c.quantidade === 0) return null;
-  const aVista = [...c.vencida, ...c.conferir, ...c.proxima];
   const cartao = (titulo: string, cor: CartaoResumo["cor"], lista: Lancamento[]): CartaoResumo[] =>
     lista.length === 0
       ? []
@@ -36,9 +35,9 @@ export function QuadroContasAPagar({ contas, categorias, onPagar }: Props) {
   );
 
   return (
-    <section aria-label="Contas a pagar">
+    <section aria-label="Próximas contas">
       <div className="topo" style={{ marginBottom: 10 }}>
-        <h2 style={{ margin: 0 }}>Contas a pagar</h2>
+        <h2 style={{ margin: 0 }}>Próximas contas</h2>
         <span className="muted">
           {c.quantidade} {c.quantidade === 1 ? "conta" : "contas"} · <strong style={{ color: "var(--ink)" }}>{brlCentavos(c.total)}</strong>
         </span>
@@ -46,14 +45,12 @@ export function QuadroContasAPagar({ contas, categorias, onPagar }: Props) {
       <CartoesResumo
         rotulo="Contas a pagar por prazo"
         cartoes={[
-          ...cartao("Vencidas", "vermelho", c.vencida),
-          ...cartao("A conferir", "amarelo", c.conferir),
           ...cartao(`Próximos ${DIAS_DE_AVISO} dias`, "azul", c.proxima),
           ...cartao("Mais para frente", "cinza", c.depois),
         ]}
       />
       <div className="card">
-      {aVista.length > 0 ? linhas(aVista) : <p className="muted" style={{ margin: 0 }}>Nenhuma conta vence nos próximos {DIAS_DE_AVISO} dias.</p>}
+      {c.proxima.length > 0 ? linhas(c.proxima) : <p className="muted" style={{ margin: 0 }}>Nenhuma conta vence nos próximos {DIAS_DE_AVISO} dias.</p>}
       {c.depois.length > 0 && (
         <details>
           <summary>

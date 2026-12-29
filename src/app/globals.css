@@ -198,6 +198,32 @@ button { min-width: 44px; }
 .resumo-cartao div { margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); font-size: .85rem; color: #c9cbe0; }
 .resumo-cartao .num { display: block; font-size: 1.1rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
+/* ---------- Painel: quadro Hoje ---------- */
+.hoje { margin-bottom: 28px; }
+.hoje .topo { margin-bottom: 10px; }
+.hoje h2 { margin: 0; }
+.hoje h3 { margin: 0 0 10px; font-size: 1rem; }
+.hoje .card { margin-bottom: 0; }
+.hoje .card > p { margin: 10px 0 0; }
+.hoje-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.hoje .hoje-total { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.hoje-total strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tarefas { list-style: none; margin: 0; padding: 0; }
+.tarefas li { display: flex; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.tarefas li:first-child { border-top: 0; }
+.tarefas label { flex: 1; min-width: 0; min-height: 56px; padding: 8px 0; flex-direction: row; align-items: center; gap: 12px; color: var(--ink); cursor: pointer; }
+.tarefas input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; }
+.tarefa-texto { flex: 1; min-width: 0; display: grid; }
+.tarefa-titulo { font-size: 1rem; overflow-wrap: anywhere; }
+.tarefas .num { font-size: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tarefas .feita .tarefa-titulo, .tarefas .feita .num { text-decoration: line-through; color: var(--muted); }
+.tarefas button { margin-left: 8px; font-size: .85rem; }
+.gasto-rapido { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px 12px; }
+.gasto-rapido .largo { grid-column: 1 / -1; }
+.gasto-rapido input, .gasto-rapido select { width: 100%; }
+.gasto-rapido + .contas { margin-top: 12px; }
+@media (min-width: 900px) { .hoje-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 32px; } }
+
 /* ---------- Painel ---------- */
 .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .topo h1 { margin: 0; font-size: 2.1rem; }

@@ -1,16 +1,18 @@
 "use client";
 
-// Tela do Painel. No celular, uma coluna: gráfico, contas a pagar, lançamentos
+// Tela do Painel. No celular, uma coluna: o quadro Hoje, gráfico, contas a pagar, lançamentos
 // e detalhes. No computador, os lançamentos vão para a coluna da direita.
 
 import { useState } from "react";
 import { Cabecalho } from "@/presentation/Cabecalho";
+import { hojeISO } from "@/presentation/format";
 import { FiltroPeriodo } from "./FiltroPeriodo";
 import { FormLancamento } from "./FormLancamento";
 import { GraficoPrincipal } from "./GraficoPrincipal";
 import { ListaLancamentos } from "./ListaLancamentos";
 import { tituloDoPeriodo } from "./periodo";
 import { QuadroContasAPagar } from "./QuadroContasAPagar";
+import { QuadroHoje } from "./QuadroHoje";
 import { ResumoPeriodo } from "./ResumoPeriodo";
 import { type RepositoriosPainel, usePainel } from "./usePainel";
 
@@ -39,10 +41,22 @@ export function TelaPainel({ repos, espacoId, usuarioId }: Props) {
           onCriarCategoria={p.novaCategoria}
         />
       )}
+      <QuadroHoje
+        contas={p.contas}
+        dividas={p.dividas}
+        gastosHoje={p.gastosHoje}
+        feitas={p.feitas}
+        categorias={p.categorias}
+        usuarioId={usuarioId}
+        falhou={p.erro !== null}
+        lancar={p.lancar}
+        marcarTarefa={p.marcarTarefa}
+        desfazerTarefa={p.desfazerTarefa}
+      />
       <FiltroPeriodo pedido={p.pedido} onMudar={p.setPedido} />
       <div className="painel-grade">
         <GraficoPrincipal resumo={p.resumo} titulo={titulo} falhou={p.erro !== null} />
-        <QuadroContasAPagar contas={p.contas} categorias={p.categorias} onPagar={p.pagar} />
+        <QuadroContasAPagar contas={p.contas.filter((l) => l.data > hojeISO())} categorias={p.categorias} onPagar={p.pagar} />
         <ListaLancamentos
           titulo={titulo}
           falhou={p.erro !== null}

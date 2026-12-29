@@ -4,9 +4,9 @@ import { useState } from "react";
 import type { EntradaCadastrarDivida } from "@/application/cadastrarDivida";
 import type { Resultado } from "@/application/resultado";
 
-type Props = { onCadastrar: (entrada: EntradaCadastrarDivida) => Promise<Resultado> };
+type Props = { onCadastrar: (entrada: EntradaCadastrarDivida) => Promise<Resultado>; onPronto: () => void };
 
-export function FormNovaDivida({ onCadastrar }: Props) {
+export function FormNovaDivida({ onCadastrar, onPronto }: Props) {
   const [credor, setCredor] = useState("");
   const [descricao, setDescricao] = useState("");
   const [valor, setValor] = useState("");
@@ -18,6 +18,7 @@ export function FormNovaDivida({ onCadastrar }: Props) {
       setCredor("");
       setDescricao("");
       setValor("");
+      onPronto();
     }
   }
 
@@ -27,7 +28,7 @@ export function FormNovaDivida({ onCadastrar }: Props) {
       <form className="row" onSubmit={enviar}>
         <label>
           Credor
-          <input required value={credor} onChange={(e) => setCredor(e.target.value)} placeholder="ex.: Banco X" />
+          <input required autoFocus value={credor} onChange={(e) => setCredor(e.target.value)} placeholder="ex.: Banco X" />
         </label>
         <label style={{ flex: 1, minWidth: 140 }}>
           Descrição

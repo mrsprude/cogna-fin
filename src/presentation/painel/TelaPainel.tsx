@@ -4,7 +4,7 @@
 // e detalhes. No computador, os lançamentos vão para a coluna da direita.
 
 import { useState } from "react";
-import { Icone } from "@/presentation/Icone";
+import { Cabecalho } from "@/presentation/Cabecalho";
 import { FiltroPeriodo } from "./FiltroPeriodo";
 import { FormLancamento } from "./FormLancamento";
 import { GraficoPrincipal } from "./GraficoPrincipal";
@@ -28,18 +28,7 @@ export function TelaPainel({ repos, espacoId, usuarioId }: Props) {
 
   return (
     <>
-      <header className="topo">
-        <h1>Painel</h1>
-        <button
-          type="button"
-          className="redondo"
-          aria-expanded={lancando}
-          aria-label={lancando ? "Fechar novo lançamento" : "Novo lançamento"}
-          onClick={() => setLancando(!lancando)}
-        >
-          <Icone nome={lancando ? "fechar" : "adicionar"} tamanho={22} />
-        </button>
-      </header>
+      <Cabecalho titulo="Painel" novo={{ rotulo: "Novo lançamento", aberto: lancando, onAlternar: () => setLancando(!lancando) }} />
       {p.erro && <p className="error" role="alert">{p.erro}</p>}
       {lancando && (
         <FormLancamento

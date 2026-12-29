@@ -17,7 +17,7 @@ import type { DividaRepository } from "@/domain/repositorios";
 import { hojeISO } from "@/presentation/format";
 
 export function useDividas(repo: DividaRepository, espacoId: string | null) {
-  const [dividas, setDividas] = useState<Divida[]>([]);
+  const [dividas, setDividas] = useState<Divida[] | null>(null) /* null = carregando */;
   const [erro, setErro] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
@@ -25,7 +25,6 @@ export function useDividas(repo: DividaRepository, espacoId: string | null) {
       setDividas(await repo.listar());
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Erro ao carregar as dívidas.");
-      setDividas([]);
     }
   }, [repo]);
 

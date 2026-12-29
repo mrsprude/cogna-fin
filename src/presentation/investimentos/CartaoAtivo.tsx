@@ -37,12 +37,12 @@ export function CartaoAtivo({ ativo, onRegistrar, onExcluir }: Props) {
 
   return (
     <div className="card">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="meta-topo">
         <div>
           <strong>{ativo.nome}</strong> <span className="badge">{NOMES_TIPO_ATIVO[ativo.tipo]}</span>
           {ativo.instituicao && <div className="muted">{ativo.instituicao}</div>}
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div style={{ textAlign: "right", marginLeft: "auto" }}>
           <div className="muted" style={{ fontSize: ".8rem" }}>Valor atual estimado</div>
           <strong>{brlCentavos(p.valorAtual)}</strong>
         </div>
@@ -81,27 +81,27 @@ export function CartaoAtivo({ ativo, onRegistrar, onExcluir }: Props) {
       </form>
 
       {historico.length > 0 && (
-        <table style={{ marginTop: 12 }}>
-          <tbody>
+        <details open={historico.length <= 5}>
+          <summary>Histórico ({historico.length})</summary>
+          <ul className="contas">
             {historico.map((m) => (
-              <tr key={m.id}>
-                <td>{dataBR(m.data)}</td>
-                <td>{NOMES_TIPO_MOVIMENTO[m.tipo]}</td>
-                <td className="num">{brlCentavos(m.valor)}</td>
-                <td className="num">
-                  <button
-                    className="ghost"
-                    onClick={() => {
-                      if (confirm(`Excluir ${NOMES_TIPO_MOVIMENTO[m.tipo].toLowerCase()} de ${dataBR(m.data)}?`)) onExcluir(m.id);
-                    }}
-                  >
-                    Excluir
-                  </button>
-                </td>
-              </tr>
+              <li key={m.id}>
+                <span>{NOMES_TIPO_MOVIMENTO[m.tipo]}</span>
+                <strong className="num">{brlCentavos(m.valor)}</strong>
+                <span className="conta-info">{dataBR(m.data)}</span>
+                <button
+                  type="button"
+                  className="ghost perigo"
+                  onClick={() => {
+                    if (confirm(`Excluir ${NOMES_TIPO_MOVIMENTO[m.tipo].toLowerCase()} de ${dataBR(m.data)}?`)) onExcluir(m.id);
+                  }}
+                >
+                  Excluir
+                </button>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ul>
+        </details>
       )}
     </div>
   );

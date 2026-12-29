@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icone, type NomeIcone } from "./Icone";
 import { InstalarApp } from "./InstalarApp";
+import { Marca } from "./Marca";
 
 type Item = { href: string; rotulo: string; icone: NomeIcone };
 
@@ -58,11 +59,7 @@ export function MenuLateral() {
     <>
       <aside className="sidebar">
         <Link href="/painel" className="marca-app" aria-label="cogna-fin, ir para o Painel">
-          <span className="marca-logo" aria-hidden="true">cf</span>
-          <span className="marca-textos">
-            <span className="marca-nome">cogna-fin</span>
-            <span className="marca-sub">Finanças do casal</span>
-          </span>
+          <Marca />
         </Link>
         <nav aria-label="Menu principal">{[...PRINCIPAIS, ...OUTRAS].map((i) => link(i))}</nav>
         <div className="sidebar-rodape">

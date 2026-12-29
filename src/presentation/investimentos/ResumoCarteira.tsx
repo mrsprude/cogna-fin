@@ -1,6 +1,7 @@
 "use client";
 
 import { type Ativo, NOMES_TIPO_ATIVO, posicao, type TipoAtivo, totalCarteira } from "@/domain/investimento";
+import { CartoesResumo } from "@/presentation/CartoesResumo";
 import { brlCentavos } from "@/presentation/format";
 import { Rosca } from "@/presentation/graficos/Rosca";
 
@@ -18,14 +19,14 @@ export function ResumoCarteira({ ativos }: { ativos: Ativo[] }) {
   const diferenca = t.valorAtual - t.investido;
   return (
     <>
-      <div className="grid" style={{ marginBottom: 16 }}>
-        <div className="card stat"><small>Valor atual estimado</small><strong>{brlCentavos(t.valorAtual)}</strong></div>
-        <div className="card stat"><small>Total investido (aportes − resgates)</small><strong>{brlCentavos(t.investido)}</strong></div>
-        <div className="card stat">
-          <small>Resultado estimado</small>
-          <strong className={diferenca >= 0 ? "pos" : "neg"}>{brlCentavos(diferenca)}</strong>
-        </div>
-      </div>
+      <CartoesResumo
+        rotulo="Resumo da carteira"
+        cartoes={[
+          { titulo: "Valor atual", valor: brlCentavos(t.valorAtual), detalhe: "estimado", cor: "azul" },
+          { titulo: "Total investido", valor: brlCentavos(t.investido), detalhe: "aportes − resgates", cor: "roxo" },
+          { titulo: "Resultado", valor: brlCentavos(diferenca), detalhe: "estimado", cor: diferenca >= 0 ? "verde" : "vermelho" },
+        ]}
+      />
       {ativos.length > 0 && (
         <div className="card">
           <h2>Carteira por tipo</h2>

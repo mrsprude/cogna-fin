@@ -4,8 +4,8 @@
 
 const PAGINA_OFFLINE = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>cogna-fin</title>
-<style>body{font-family:system-ui,sans-serif;background:#faf8f5;color:#1f2a2e;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}
-button{font:inherit;border:0;border-radius:8px;background:#2f6f62;color:#fff;padding:10px 16px;font-weight:600;cursor:pointer}</style></head>
+<style>body{font-family:system-ui,sans-serif;background:#171a30;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}
+button{font:inherit;border:0;border-radius:8px;background:#2f6bd0;color:#fff;min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer}</style></head>
 <body><div><h1>Sem conexão</h1><p>O cogna-fin precisa de internet para mostrar os dados do casal.</p>
 <button onclick="location.reload()">Tentar de novo</button></div></body></html>`;
 

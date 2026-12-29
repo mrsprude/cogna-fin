@@ -1,6 +1,6 @@
 # 0005 — Estilo visual "papel quente", inspirado no Sereno
 
-- **Status:** aceita
+- **Status:** substituída pela 0006
 - **Data:** 2026-12-16
 
 ## Contexto

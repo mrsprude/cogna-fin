@@ -1,7 +1,7 @@
 // Ícones do menu desenhados em SVG (traço simples, 24x24), sem biblioteca.
 // A cor vem do texto em volta (currentColor).
 
-export type NomeIcone = "painel" | "dividas" | "categorias" | "investimentos" | "metas" | "mesadas" | "convidar" | "sair" | "instalar";
+export type NomeIcone = "painel" | "dividas" | "categorias" | "investimentos" | "metas" | "mesadas" | "convidar" | "sair" | "instalar" | "mais" | "adicionar" | "fechar" | "seta" | "despesa" | "receita";
 
 const DESENHOS: Record<NomeIcone, React.ReactNode> = {
   // Quatro blocos: visão geral
@@ -63,6 +63,19 @@ const DESENHOS: Record<NomeIcone, React.ReactNode> = {
       <path d="M16 17l5-5-5-5M21 12H9" />
     </>
   ),
+  mais: (
+    <>
+      <circle cx="5" cy="12" r="1.4" />
+      <circle cx="12" cy="12" r="1.4" />
+      <circle cx="19" cy="12" r="1.4" />
+    </>
+  ),
+  adicionar: <path d="M12 5v14M5 12h14" />,
+  fechar: <path d="M6 6l12 12M18 6L6 18" />,
+  seta: <path d="M9 5l7 7-7 7" />,
+  // Dinheiro saindo (seta para cima) e entrando (seta para baixo)
+  despesa: <path d="M7 17L17 7M9 7h8v8" />,
+  receita: <path d="M17 7L7 17M15 17H7V9" />,
   // Seta para baixo numa bandeja
   instalar: (
     <>

@@ -56,6 +56,13 @@ export function filtrarLancamentos(lista: Lancamento[], f: FiltroLancamentos): L
   );
 }
 
+/** Junta os lançamentos da mesma data, na ordem em que as datas aparecem na lista. */
+export function agruparPorData(lista: Lancamento[]): { data: string; itens: Lancamento[] }[] {
+  const grupos = new Map<string, Lancamento[]>();
+  for (const l of lista) grupos.set(l.data, [...(grupos.get(l.data) ?? []), l]);
+  return [...grupos].map(([data, itens]) => ({ data, itens }));
+}
+
 /** Totais de uma lista (receitas e despesas separadas, em centavos). */
 export function totaisDosLancamentos(lista: Lancamento[]): { quantidade: number; receitas: Centavos; despesas: Centavos } {
   return {

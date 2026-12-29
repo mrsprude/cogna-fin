@@ -1,6 +1,7 @@
 "use client";
 
-// Novo lançamento (receita ou despesa) e criação de categoria do mesmo tipo.
+// Novo lançamento (receita ou despesa), aberto pelo botão + do Painel,
+// e criação de categoria do mesmo tipo.
 
 import { useState } from "react";
 import type { EntradaCriarCategoria } from "@/application/criarCategoria";
@@ -66,7 +67,7 @@ export function FormLancamento({ categorias, mesadas, usuarioId, onLancar, onCri
         </label>
         <label>
           Valor (R$)
-          <input required inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} style={{ width: 110 }} />
+          <input required autoFocus inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} style={{ width: 110 }} />
         </label>
         <label>
           Data

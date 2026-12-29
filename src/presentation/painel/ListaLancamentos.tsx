@@ -1,17 +1,18 @@
 "use client";
 
-// Receitas e despesas do período aberto, com filtro por categoria, tipo e
+// Receitas e despesas do período aberto, agrupadas por dia, com filtro por categoria, tipo e
 // situação (e o total do que está filtrado), e Marcar como paga, Editar e
-// Remover em cada linha.
+// Remover ao tocar em cada item.
 // Parcelas de dívida não aparecem aqui: são controladas na tela Dívidas.
 
 import { useState } from "react";
 import type { EntradaEditarLancamento } from "@/application/editarLancamento";
 import type { Resultado } from "@/application/resultado";
 import type { Categoria, TipoLancamento } from "@/domain/categoria";
-import { type FiltroLancamentos, filtrarLancamentos, type Lancamento, SEM_FILTRO, type SituacaoLancamento, temFiltro, totaisDosLancamentos } from "@/domain/lancamento";
+import { agruparPorData, type FiltroLancamentos, filtrarLancamentos, type Lancamento, SEM_FILTRO, type SituacaoLancamento, temFiltro, totaisDosLancamentos } from "@/domain/lancamento";
 import type { Mesada } from "@/domain/mesada";
-import { brlCentavos, centavosParaTexto, dataBR } from "@/presentation/format";
+import { brlCentavos, centavosParaTexto, dataBR, hojeISO, rotuloDoDia } from "@/presentation/format";
+import { Icone } from "@/presentation/Icone";
 import { CampoMesada } from "./CampoMesada";
 import { CampoSituacao } from "./CampoSituacao";
 import { EtiquetaSituacao } from "./EtiquetaSituacao";
@@ -19,6 +20,9 @@ import { SITUACOES } from "./situacao";
 
 type Props = {
   titulo: string;
+  /** Deu erro ao carregar (a mensagem aparece no topo do Painel). */
+  falhou: boolean;
+  onNovo: () => void;
   /** Meses do período aberto (1, 6 ou 12), para mostrar o teto do período. */
   mesesNoPeriodo: number;
   lancamentos: Lancamento[] | null;
@@ -29,8 +33,9 @@ type Props = {
   onPagar: (l: Lancamento) => Promise<Resultado>;
 };
 
-export function ListaLancamentos({ titulo, mesesNoPeriodo, lancamentos, categorias, mesadas, onEditar, onRemover, onPagar }: Props) {
+export function ListaLancamentos({ titulo, falhou, onNovo, mesesNoPeriodo, lancamentos, categorias, mesadas, onEditar, onRemover, onPagar }: Props) {
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [abertoId, setAbertoId] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<FiltroLancamentos>(SEM_FILTRO);
   const filtrando = temFiltro(filtro);
   const visiveis = lancamentos ? filtrarLancamentos(lancamentos, filtro) : null;
@@ -45,76 +50,87 @@ export function ListaLancamentos({ titulo, mesesNoPeriodo, lancamentos, categori
   }
 
   return (
-    <div className="card">
-      <h2>Lançamentos: {titulo}</h2>
+    <section className="lista" aria-label="Lançamentos">
+      <h2>Lançamentos de {titulo}</h2>
       {lancamentos && lancamentos.length > 0 && (
         <FiltroDaLista filtro={filtro} onMudar={setFiltro} categorias={categorias} />
       )}
       {filtrando && visiveis && (
         <ResumoDoFiltro lista={visiveis} filtro={filtro} categorias={categorias} mesesNoPeriodo={mesesNoPeriodo} />
       )}
-      {lancamentos === null && <p className="muted">Carregando…</p>}
-      {lancamentos?.length === 0 && <p className="muted">Nenhuma receita ou despesa lançada neste período.</p>}
+      {lancamentos === null && !falhou && (
+        <div aria-busy="true" aria-label="Carregando os lançamentos">
+          {[0, 1, 2].map((n) => <span key={n} className="esqueleto" style={{ height: 64, marginBottom: 8 }} />)}
+        </div>
+      )}
+      {lancamentos === null && falhou && <div className="card vazio"><p>Não foi possível carregar os lançamentos.</p></div>}
+      {lancamentos?.length === 0 && (
+        <div className="card vazio">
+          <p>Nenhuma receita ou despesa lançada neste período.</p>
+          <button type="button" onClick={onNovo}>Novo lançamento</button>
+        </div>
+      )}
       {lancamentos && lancamentos.length > 0 && visiveis?.length === 0 && (
-        <p className="muted">
-          Nenhum lançamento com esse filtro neste período.{" "}
-          <button type="button" className="link" onClick={() => setFiltro(SEM_FILTRO)}>Limpar filtro</button>
-        </p>
+        <div className="card vazio">
+          <p>Nenhum lançamento com esse filtro neste período.</p>
+          <button type="button" className="ghost" onClick={() => setFiltro(SEM_FILTRO)}>Limpar filtro</button>
+        </div>
       )}
-      {visiveis && visiveis.length > 0 && (
-        <table className="lancamentos">
-          <thead>
-            <tr>
-              <th>Data</th><th>Categoria</th><th>Descrição</th><th className="num">Valor</th><th className="acoes" aria-label="Ações" />
-            </tr>
-          </thead>
-          <tbody>
-            {visiveis.map((l) =>
-              editandoId === l.id ? (
-                <LinhaEdicao
-                  key={l.id}
-                  lancamento={l}
-                  categorias={categorias}
-                  mesadas={mesadas}
-                  onCancelar={() => setEditandoId(null)}
-                  onSalvar={async (entrada) => {
-                    const r = await onEditar(l.id, entrada);
-                    if (r.ok) setEditandoId(null);
-                    return r;
-                  }}
-                />
-              ) : (
-                <tr key={l.id}>
-                  <td>{dataBR(l.data)}</td>
-                  <td>
-                    {nomeCategoria(l.categoriaId)}
-                    {nomeMesada(l.mesadaId) && <div className="muted" style={{ fontSize: ".8rem" }}>mesada de {nomeMesada(l.mesadaId)}</div>}
-                  </td>
-                  <td>{l.descricao ?? <span className="muted">—</span>} <EtiquetaSituacao lancamento={l} /></td>
-                  <td className={`num ${l.tipo === "income" ? "pos" : ""}`}>
-                    {l.tipo === "income" ? "+ " : "− "}
-                    {brlCentavos(l.valor)}
-                  </td>
-                  <td className="acoes">
-                    {l.tipo === "expense" && l.situacao !== "paid" && (
-                      <button type="button" className="ghost" onClick={() => onPagar(l)} disabled={editandoId !== null}>
-                        Marcar como paga
-                      </button>
+      {visiveis && agruparPorData(visiveis).map((grupo) => (
+        <div key={grupo.data} className="dia">
+          <h3>{rotuloDoDia(grupo.data, hojeISO())}</h3>
+          <ul>
+            {grupo.itens.map((l) => (
+              <li key={l.id}>
+                {editandoId === l.id ? (
+                  <EdicaoDoItem
+                    lancamento={l}
+                    categorias={categorias}
+                    mesadas={mesadas}
+                    onCancelar={() => setEditandoId(null)}
+                    onSalvar={async (entrada) => {
+                      const r = await onEditar(l.id, entrada);
+                      if (r.ok) setEditandoId(null);
+                      return r;
+                    }}
+                  />
+                ) : (
+                  <>
+                    <button type="button" className="item" aria-expanded={abertoId === l.id} onClick={() => setAbertoId(abertoId === l.id ? null : l.id)}>
+                      <span className={`circulo ${l.tipo === "income" ? "receita" : ""}`}>
+                        <Icone nome={l.tipo === "income" ? "receita" : "despesa"} />
+                      </span>
+                      <span style={{ minWidth: 0 }}>
+                        <span className="nome">{l.descricao ?? nomeCategoria(l.categoriaId)}</span>
+                        <span className="sub">
+                          {l.descricao ? nomeCategoria(l.categoriaId) : l.tipo === "income" ? "Receita" : "Despesa"}
+                          {nomeMesada(l.mesadaId) && ` · mesada de ${nomeMesada(l.mesadaId)}`}
+                          <EtiquetaSituacao lancamento={l} />
+                        </span>
+                      </span>
+                      <span className={`num ${l.tipo === "income" ? "pos" : ""}`}>
+                        {l.tipo === "income" ? "+ " : "− "}
+                        {brlCentavos(l.valor)}
+                      </span>
+                      <Icone nome="seta" tamanho={16} />
+                    </button>
+                    {abertoId === l.id && (
+                      <div className="item-acoes">
+                        {l.tipo === "expense" && l.situacao !== "paid" && (
+                          <button type="button" onClick={() => onPagar(l)} disabled={editandoId !== null}>Marcar como paga</button>
+                        )}
+                        <button type="button" className="ghost" onClick={() => setEditandoId(l.id)} disabled={editandoId !== null}>Editar</button>
+                        <button type="button" className="ghost perigo" onClick={() => remover(l)} disabled={editandoId !== null}>Remover</button>
+                      </div>
                     )}
-                    <button type="button" className="ghost" onClick={() => setEditandoId(l.id)} disabled={editandoId !== null}>
-                      Editar
-                    </button>
-                    <button type="button" className="ghost perigo" onClick={() => remover(l)} disabled={editandoId !== null}>
-                      Remover
-                    </button>
-                  </td>
-                </tr>
-              )
-            )}
-          </tbody>
-        </table>
-      )}
-    </div>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -126,7 +142,7 @@ type PropsEdicao = {
   onCancelar: () => void;
 };
 
-function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: PropsEdicao) {
+function EdicaoDoItem({ lancamento, categorias, mesadas, onSalvar, onCancelar }: PropsEdicao) {
   const [tipo, setTipo] = useState<TipoLancamento>(lancamento.tipo);
   const [valor, setValor] = useState(centavosParaTexto(lancamento.valor));
   const [dia, setDia] = useState(lancamento.data);
@@ -147,8 +163,7 @@ function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: 
   }
 
   return (
-    <tr className="editando">
-      <td colSpan={5}>
+    <div className="item-edicao">
         <form className="row" onSubmit={salvar}>
           <label>
             Tipo
@@ -184,8 +199,7 @@ function LinhaEdicao({ lancamento, categorias, mesadas, onSalvar, onCancelar }: 
           <button type="button" className="ghost" onClick={onCancelar} disabled={salvando}>Cancelar</button>
         </form>
         {erro && <p className="error" style={{ margin: "8px 0 0" }}>{erro}</p>}
-      </td>
-    </tr>
+    </div>
   );
 }
 
@@ -195,7 +209,9 @@ function FiltroDaLista({ filtro, onMudar, categorias }: PropsFiltro) {
   const despesas = categorias.filter((c) => c.tipo === "expense");
   const receitas = categorias.filter((c) => c.tipo === "income");
   return (
-    <div className="row filtro-lista">
+    <details className="filtro-lista" open={temFiltro(filtro) || undefined}>
+      <summary>Filtrar</summary>
+      <div className="row">
       <label>
         Categoria
         <select value={filtro.categoria} onChange={(e) => onMudar({ ...filtro, categoria: e.target.value })}>
@@ -231,7 +247,8 @@ function FiltroDaLista({ filtro, onMudar, categorias }: PropsFiltro) {
       {temFiltro(filtro) && (
         <button type="button" className="ghost" onClick={() => onMudar(SEM_FILTRO)}>Limpar filtro</button>
       )}
-    </div>
+      </div>
+    </details>
   );
 }
 
